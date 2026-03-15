@@ -14,7 +14,15 @@
 
 ## Обзор
 
-Библиотека предоставляет интерфейс `Storage` (set, get, delete, clear), реализации `InMemoryStorage` и `RedisStorage`, а также `StorageCache` — кэш с Zod-валидацией и автоматическим TTL. Все хранилища поддерживают опциональное время жизни записей.
+Библиотека предоставляет интерфейс `Storage<T>` (set, get, delete, clear) и реализации:
+
+- **NullStorage** — пустое хранилище (для тестов и моков)
+- **InMemoryStorage** — хранит значения в памяти (любой тип, без сериализации)
+- **FileStorage** — хранит JSON-файлы на диске (Node.js)
+- **RedisStorage** — хранит JSON в Redis с опциональной Zod-валидацией
+- **PgStorage** — хранит JSON в PostgreSQL с опциональной Zod-валидацией
+
+Все хранилища поддерживают опциональное время жизни записей (TTL).
 
 ## Установка
 
@@ -22,79 +30,103 @@
 pnpm i @moontalk/storages
 ```
 
-Для использования `RedisStorage` нужен peer dependency:
+Для использования хранилищ Node.js нужны peer dependencies:
 
 ```bash
-pnpm i redis
+pnpm i redis   # для RedisStorage
+pnpm i pg      # для PgStorage
 ```
+
+`FileStorage` использует `@moontalk/fs-extras` (входит в зависимости).
 
 ## Быстрый старт
 
 ```typescript
-import { z } from "zod"
-import { InMemoryStorage, StorageCache } from "@moontalk/storages"
+import { InMemoryStorage } from "@moontalk/storages"
 
-const schema = z.object({ id: z.number(), name: z.string() })
-
-const cache = new StorageCache({
-  getStorageKey: options => `user:${options.id}`,
-  schema,
-  ttl: 3600000, // 1 час
-})
-
-await cache.trySet({ id: 1 }, { id: 1, name: "John" })
-const user = await cache.tryGet({ id: 1 })
+const storage = new InMemoryStorage<string>()
+await storage.set("key", "value", 60000)
+const value = await storage.get("key")
 ```
 
-С Redis:
+С Redis и Zod-схемой:
 
 ```typescript
+import { z } from "zod"
 import { createClient } from "redis"
-import { RedisStorage, StorageCache } from "@moontalk/storages/node"
+import { RedisStorage } from "@moontalk/storages/node"
 
 const client = createClient({ url: "redis://localhost:6379" })
 await client.connect()
 
-const cache = new StorageCache({
-  storage: new RedisStorage({ client, prefix: "app:cache:" }),
-  getStorageKey: opts => `item:${opts.id}`,
-  schema: z.object({ id: z.number(), data: z.string() }),
-  ttl: 60000,
+const schema = z.object({ id: z.number(), name: z.string() })
+const storage = new RedisStorage({
+  client,
+  prefix: "app:",
+  schema,
 })
+
+await storage.set("user:1", { id: 1, name: "John" }, 60000)
+const user = await storage.get("user:1")
 ```
 
 ## Точки входа
 
-- **`@moontalk/storages`** — neutral: Storage, InMemoryStorage, StorageCache, schemas. Без Redis.
-- **`@moontalk/storages/node`** — node: то же + RedisStorage (требует `redis`).
+- **`@moontalk/storages`** — neutral: Storage, InMemoryStorage, NullStorage.
+- **`@moontalk/storages/node`** — node: то же + FileStorage, RedisStorage, PgStorage (требуют `redis` / `pg`).
 
 ## API
 
-### Storage (интерфейс)
+### `Storage<T>` (интерфейс)
 
-- `set(key, value, ttl?)` — сохраняет строку с опциональным TTL (мс)
+- `set(key, value, ttl?)` — сохраняет значение с опциональным TTL (мс)
 - `get(key)` — возвращает значение или undefined
 - `delete(key)` — удаляет запись
 - `clear()` — очищает хранилище
 
-### Классы
+### `NullStorage<T>`
 
-- `InMemoryStorage` — хранилище в памяти (Map + setTimeout для TTL)
-- `RedisStorage` — хранилище на Redis (префикс ключей, TTL через SETEX)
-- `StorageCache<KeyType, ValueType>` — кэш с JSON-сериализацией, Zod-валидацией и TTL
+Пустое хранилище: ничего не сохраняет, всегда возвращает undefined. Для тестов и моков.
 
-### StorageCache опции
+### `InMemoryStorage<T>`
 
-- `getStorageKey` — функция генерации ключа (по умолчанию JSON.stringify)
-- `storage` — экземпляр Storage (по умолчанию InMemoryStorage)
-- `ttl` — время жизни в мс (по умолчанию 1 час)
-- `schema` — Zod-схема для валидации (по умолчанию z.unknown())
-- `logger` — опциональный логгер
+Хранилище в памяти. Хранит значения как есть (без JSON). Подходит для любых типов.
 
-### Типы
+### `FileStorage<T>`
 
-- `StorageType` — `"memory" | "redis"`
-- `StorageTypeSchema` — Zod enum для валидации типа хранилища
+Хранилище на файловой системе (Node.js). Сохраняет каждое значение в отдельный JSON-файл. Использует `@moontalk/fs-extras`.
+
+**Опции:**
+
+- `rootDir` — корневая директория для файлов
+- `schema` — опциональная Zod-схема для валидации при чтении
+- `throwOnParseError` — при true выбрасывает ошибку при невалидных данных (по умолчанию false)
+- `throwOnReadError` — при true выбрасывает ошибку при ошибке чтения файла (по умолчанию false)
+- `now` — функция для получения текущего времени (по умолчанию `Date.now`, полезна для тестов)
+- `keyToPath` — функция преобразования ключа в путь к файлу (по умолчанию base64url, полезна для тестов)
+
+### `RedisStorage<T>`
+
+Хранилище на Redis. Сериализует в JSON при записи, десериализует при чтении.
+
+**Опции:**
+
+- `client` — Redis-клиент
+- `prefix` — префикс для всех ключей
+- `schema` — опциональная Zod-схема для валидации при чтении
+- `throwOnParseError` — при true выбрасывает ошибку при невалидных данных (по умолчанию false, возвращает undefined)
+
+### `PgStorage<T>`
+
+Хранилище на PostgreSQL. Сериализует в JSON при записи, десериализует при чтении. Создаёт таблицу при первом обращении.
+
+**Опции:**
+
+- `pool` — пул соединений pg
+- `tableName` — имя таблицы (по умолчанию `moontalk_pg_storage`)
+- `schema` — опциональная Zod-схема для валидации при чтении
+- `throwOnParseError` — при true выбрасывает ошибку при невалидных данных (по умолчанию false, возвращает undefined)
+- `now` — функция для получения текущего времени (по умолчанию `Date.now`, полезна для тестов)
 
 ## Документация
 
@@ -112,3 +144,4 @@ const cache = new StorageCache({
 - pnpm >= 10.17.0
 - TypeScript >= 5.9.0
 - redis >= 4.7.0 (для RedisStorage)
+- pg >= 8.0.0 (для PgStorage)

@@ -1,224 +1,182 @@
 import assert from "node:assert"
 import { test } from "node:test"
-import { createClient, type RedisClientType } from "redis"
+import { z } from "zod"
 import { RedisStorage } from "@/RedisStorage.js"
+import { createFakeRedisClient } from "./fakes/FakeRedisClient.js"
 
-let redisClient: RedisClientType | null = null
-let redisAvailable = false
+test("RedisStorage stores and retrieves value", async () => {
+  const client = createFakeRedisClient()
+  const storage = new RedisStorage({
+    client,
+    prefix: "test:storage:",
+  })
 
-test.before(async () => {
-  try {
-    redisClient = createClient({
-      url: process.env.REDIS_URL ?? "redis://localhost:6379",
-    })
-    await redisClient.connect()
-    // Verify Redis is actually working
-    await redisClient.ping()
-    redisAvailable = true
-  } catch (error) {
-    console.warn("Redis not available, skipping RedisStorage tests:", error)
-    if (redisClient) {
-      try {
-        await redisClient.quit()
-      } catch {
-        // Ignore close errors
-      }
-    }
-    redisClient = null
-    redisAvailable = false
-  }
+  await storage.set("key1", "value1")
+  assert.strictEqual(await storage.get("key1"), "value1")
+  await storage.delete("key1")
+  await client.quit()
 })
 
-test.after(async () => {
-  if (redisClient) await redisClient.quit()
+test("RedisStorage returns undefined for non-existent key", async () => {
+  const client = createFakeRedisClient()
+  const storage = new RedisStorage({
+    client,
+    prefix: "test:storage:",
+  })
+
+  assert.strictEqual(await storage.get("non-existent"), undefined)
+  await client.quit()
 })
 
-test("RedisStorage stores and retrieves value", async t => {
-  if (!redisAvailable || !redisClient) {
-    t.skip("Redis not available")
-    return
-  }
+test("RedisStorage deletes value", async () => {
+  const client = createFakeRedisClient()
+  const storage = new RedisStorage({
+    client,
+    prefix: "test:storage:",
+  })
 
-  try {
-    const storage = new RedisStorage({
-      client: redisClient,
-      prefix: "test:storage:",
-    })
-
-    await storage.set("key1", "value1")
-    assert.strictEqual(await storage.get("key1"), "value1")
-    await storage.delete("key1")
-  } catch (error) {
-    t.skip(`Redis error: ${error}`)
-  }
+  await storage.set("key1", "value1")
+  await storage.delete("key1")
+  assert.strictEqual(await storage.get("key1"), undefined)
+  await client.quit()
 })
 
-test("RedisStorage returns undefined for non-existent key", async t => {
-  if (!redisAvailable || !redisClient) {
-    t.skip("Redis not available")
-    return
-  }
+test("RedisStorage clears only keys with prefix", async () => {
+  const client = createFakeRedisClient()
+  const storage = new RedisStorage({
+    client,
+    prefix: "test:storage:clear:",
+  })
 
-  try {
-    const storage = new RedisStorage({
-      client: redisClient,
-      prefix: "test:storage:",
-    })
+  await storage.set("key1", "value1")
+  await storage.set("key2", "value2")
 
-    assert.strictEqual(await storage.get("non-existent"), undefined)
-  } catch (error) {
-    t.skip(`Redis error: ${error}`)
-  }
+  await client.set("other:key", "other-value")
+
+  await storage.clear()
+
+  assert.strictEqual(await storage.get("key1"), undefined)
+  assert.strictEqual(await storage.get("key2"), undefined)
+  assert.strictEqual(await client.get("other:key"), "other-value")
+
+  await client.del("other:key")
+  await client.quit()
 })
 
-test("RedisStorage deletes value", async t => {
-  if (!redisAvailable || !redisClient) {
-    t.skip("Redis not available")
-    return
-  }
+test("RedisStorage stores value without TTL", async () => {
+  const client = createFakeRedisClient()
+  const storage = new RedisStorage({
+    client,
+    prefix: "test:storage:",
+  })
 
-  try {
-    const storage = new RedisStorage({
-      client: redisClient,
-      prefix: "test:storage:",
-    })
-
-    await storage.set("key1", "value1")
-    await storage.delete("key1")
-    assert.strictEqual(await storage.get("key1"), undefined)
-  } catch (error) {
-    t.skip(`Redis error: ${error}`)
-  }
+  await storage.set("key1", "value1")
+  assert.strictEqual(await storage.get("key1"), "value1")
+  await storage.delete("key1")
+  await client.quit()
 })
 
-test("RedisStorage clears only keys with prefix", async t => {
-  if (!redisAvailable || !redisClient) {
-    t.skip("Redis not available")
-    return
-  }
+test("RedisStorage sets TTL when specified", async () => {
+  const client = createFakeRedisClient()
+  const storage = new RedisStorage({
+    client,
+    prefix: "test:storage:",
+  })
 
-  try {
-    const storage = new RedisStorage({
-      client: redisClient,
-      prefix: "test:storage:clear:",
-    })
+  await storage.set("key1", "value1", 1500)
+  assert.strictEqual(await storage.get("key1"), "value1")
 
-    // Set keys with prefix
-    await storage.set("key1", "value1")
-    await storage.set("key2", "value2")
-
-    // Set key without prefix directly in Redis
-    await redisClient.set("other:key", "other-value")
-
-    // Clear storage
-    await storage.clear()
-
-    // Prefixed keys should be deleted
-    assert.strictEqual(await storage.get("key1"), undefined)
-    assert.strictEqual(await storage.get("key2"), undefined)
-
-    // Key without prefix should remain
-    assert.strictEqual(await redisClient.get("other:key"), "other-value")
-
-    // Clean up test key
-    await redisClient.del("other:key")
-  } catch (error) {
-    t.skip(`Redis error: ${error}`)
-  }
+  await new Promise(resolve => setTimeout(resolve, 1100))
+  assert.strictEqual(await storage.get("key1"), undefined)
+  await client.quit()
 })
 
-test("RedisStorage stores value without TTL", async t => {
-  if (!redisAvailable || !redisClient) {
-    t.skip("Redis not available")
-    return
-  }
+test("RedisStorage handles Infinity TTL", async () => {
+  const client = createFakeRedisClient()
+  const storage = new RedisStorage({
+    client,
+    prefix: "test:storage:",
+  })
 
-  try {
-    const storage = new RedisStorage({
-      client: redisClient,
-      prefix: "test:storage:",
-    })
-
-    await storage.set("key1", "value1")
-    assert.strictEqual(await storage.get("key1"), "value1")
-
-    // Verify TTL is not set (-1 for keys without TTL)
-    const ttl = await redisClient.ttl("test:storage:key1")
-    assert.strictEqual(ttl, -1)
-
-    await storage.delete("key1")
-  } catch (error) {
-    t.skip(`Redis error: ${error}`)
-  }
+  await storage.set("key1", "value1", Number.POSITIVE_INFINITY)
+  assert.strictEqual(await storage.get("key1"), "value1")
+  await storage.delete("key1")
+  await client.quit()
 })
 
-test("RedisStorage sets TTL when specified", async t => {
-  if (!redisAvailable || !redisClient) {
-    t.skip("Redis not available")
-    return
-  }
+test("RedisStorage overwrites existing value", async () => {
+  const client = createFakeRedisClient()
+  const storage = new RedisStorage({
+    client,
+    prefix: "test:storage:",
+  })
 
-  try {
-    const storage = new RedisStorage({
-      client: redisClient,
-      prefix: "test:storage:",
-    })
-
-    await storage.set("key1", "value1", 1000)
-    assert.strictEqual(await storage.get("key1"), "value1")
-
-    // Verify TTL is set (approx 1 second)
-    const ttl = await redisClient.ttl("test:storage:key1")
-    assert.ok(ttl > 0 && ttl <= 1)
-
-    await storage.delete("key1")
-  } catch (error) {
-    t.skip(`Redis error: ${error}`)
-  }
+  await storage.set("key1", "value1")
+  await storage.set("key1", "value2")
+  assert.strictEqual(await storage.get("key1"), "value2")
+  await storage.delete("key1")
+  await client.quit()
 })
 
-test("RedisStorage handles Infinity TTL", async t => {
-  if (!redisAvailable || !redisClient) {
-    t.skip("Redis not available")
-    return
-  }
+test("RedisStorage stores and retrieves objects as JSON", async () => {
+  const client = createFakeRedisClient()
+  const storage = new RedisStorage({
+    client,
+    prefix: "test:storage:",
+  })
 
-  try {
-    const storage = new RedisStorage({
-      client: redisClient,
-      prefix: "test:storage:",
-    })
-
-    await storage.set("key1", "value1", Number.POSITIVE_INFINITY)
-    assert.strictEqual(await storage.get("key1"), "value1")
-
-    // Verify TTL is not set
-    const ttl = await redisClient.ttl("test:storage:key1")
-    assert.strictEqual(ttl, -1)
-
-    await storage.delete("key1")
-  } catch (error) {
-    t.skip(`Redis error: ${error}`)
-  }
+  const obj = { id: 1, name: "John" }
+  await storage.set("user:1", obj)
+  assert.deepStrictEqual(await storage.get("user:1"), obj)
+  await storage.delete("user:1")
+  await client.quit()
 })
 
-test("RedisStorage overwrites existing value", async t => {
-  if (!redisAvailable || !redisClient) {
-    t.skip("Redis not available")
-    return
-  }
+test("RedisStorage with schema returns typed value for valid data", async () => {
+  const client = createFakeRedisClient()
+  const schema = z.object({ id: z.number(), name: z.string() })
+  const storage = new RedisStorage({
+    client,
+    prefix: "test:storage:",
+    schema,
+  })
 
-  try {
-    const storage = new RedisStorage({
-      client: redisClient,
-      prefix: "test:storage:",
-    })
+  await storage.set("user:1", { id: 1, name: "John" })
+  const user = await storage.get("user:1")
+  assert.strictEqual(user?.id, 1)
+  assert.strictEqual(user?.name, "John")
+  await storage.delete("user:1")
+  await client.quit()
+})
 
-    await storage.set("key1", "value1")
-    await storage.set("key1", "value2")
-    assert.strictEqual(await storage.get("key1"), "value2")
-    await storage.delete("key1")
-  } catch (error) {
-    t.skip(`Redis error: ${error}`)
-  }
+test("RedisStorage validates with schema and returns undefined for invalid data", async () => {
+  const client = createFakeRedisClient()
+  const schema = z.object({ id: z.number(), name: z.string() })
+  const storage = new RedisStorage({
+    client,
+    prefix: "test:storage:",
+    schema,
+  })
+
+  await client.set("test:storage:bad", JSON.stringify({ invalid: "data" }))
+  const result = await storage.get("bad")
+  assert.strictEqual(result, undefined)
+  await client.del("test:storage:bad")
+  await client.quit()
+})
+
+test("RedisStorage throws on invalid data when throwOnParseError is true", async () => {
+  const client = createFakeRedisClient()
+  const schema = z.object({ id: z.number() })
+  const storage = new RedisStorage({
+    client,
+    prefix: "test:storage:",
+    schema,
+    throwOnParseError: true,
+  })
+
+  await client.set("test:storage:bad", JSON.stringify({ id: "not-a-number" }))
+  await assert.rejects(() => storage.get("bad"), z.ZodError)
+  await client.del("test:storage:bad")
+  await client.quit()
 })

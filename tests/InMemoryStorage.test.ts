@@ -71,3 +71,10 @@ test("InMemoryStorage handles Infinity TTL", async () => {
   await new Promise(resolve => setTimeout(resolve, 100))
   assert.strictEqual(await storage.get("key1"), "value1")
 })
+
+test("InMemoryStorage stores and retrieves objects", async () => {
+  const storage = new InMemoryStorage<{ id: number; name: string }>()
+  const obj = { id: 1, name: "John" }
+  await storage.set("user:1", obj)
+  assert.deepStrictEqual(await storage.get("user:1"), obj)
+})

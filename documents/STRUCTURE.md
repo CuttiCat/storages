@@ -10,18 +10,16 @@
 
 ## Обзор
 
-`@moontalk/storages` — standalone-библиотека для работы с хранилищами (key-value) с поддержкой TTL. Предоставляет интерфейс `Storage`, реализации `InMemoryStorage` и `RedisStorage`, а также `StorageCache` с валидацией через Zod. Собирается в два ESM-модуля: neutral (без Redis) и node (с RedisStorage). Исходники в `lib/`, тесты в `tests/`, артефакты — в `dist/`.
+`@moontalk/storages` — standalone-библиотека для работы с хранилищами (key-value) с поддержкой TTL. Предоставляет интерфейс `Storage`, реализации `NullStorage`, `InMemoryStorage`, `FileStorage`, `RedisStorage`, `PgStorage`. Собирается в два ESM-модуля: neutral (Storage, NullStorage, InMemoryStorage) и node (+ FileStorage, RedisStorage, PgStorage). Исходники в `lib/`, тесты в `tests/`, артефакты — в `dist/`.
 
 ## Корневая директория
 
 ```txt
 storages/
-├── lib/                     # Исходный код библиотеки
-├── tests/                   # Тесты
-├── documents/               # Документация (SCRIPTS.md, STYLE_GUIDE.md, STRUCTURE.md)
-├── dist/                    # Артефакты сборки (генерируется)
-│   ├── neutral/             # Без Redis
-│   └── node/                # С RedisStorage
+├── lib/          # Исходный код библиотеки
+├── tests/        # Тесты
+├── documents/    # Документация (SCRIPTS.md, STYLE_GUIDE.md, STRUCTURE.md)
+├── dist/         # Артефакты сборки (генерируется)
 ├── package.json
 ├── tsconfig.json
 ├── tsconfig.build.json

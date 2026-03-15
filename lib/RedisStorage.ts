@@ -1,21 +1,29 @@
+import type { z } from "zod"
 import type { RedisClientType } from "redis"
+import type { FullyUndefinable } from "@moontalk/types"
 import type { Storage } from "./Storage.js"
 
-/**
- * Опции для создания RedisStorage.
- *
- * @property client - Redis-клиент (createClient из пакета redis)
- * @property prefix - Префикс для всех ключей (например, "app:cache:")
- */
-export type RedisStorageOptions = {
+/** Опции для создания RedisStorage. */
+export type RedisStorageOptions<T = unknown> = {
+  /** Redis-клиент (createClient из пакета redis) */
   client: RedisClientType
+  /** Префикс для всех ключей (например, "app:cache:") */
   prefix: string
-}
+} & FullyUndefinable<{
+  /** Опциональная Zod-схема для валидации при чтении */
+  schema: z.ZodSchema<T>
+  /** Если true, при ошибке парсинга/валидации выбрасывать ошибку вместо возврата undefined */
+  throwOnParseError: boolean
+}>
 
 /**
  * Хранилище на основе Redis с поддержкой TTL.
- * Использует префикс для всех ключей и автоматически устанавливает TTL через SETEX.
+ * Сериализует значения в JSON при записи, десериализует при чтении.
+ * Опционально валидирует через Zod-схему.
+ * Использует префикс для всех ключей и TTL через SETEX.
  * Требует peer dependency `redis`.
+ *
+ * @template T - Тип хранимых значений (по умолчанию unknown)
  *
  * @example
  * ```typescript
@@ -25,45 +33,67 @@ export type RedisStorageOptions = {
  * const client = createClient({ url: "redis://localhost:6379" })
  * await client.connect()
  * const storage = new RedisStorage({ client, prefix: "app:" })
- * await storage.set("key", "value", 60000)
+ * await storage.set("key", { id: 1, name: "John" }, 60000)
  * ```
  */
-export class RedisStorage implements Storage {
+export class RedisStorage<T = unknown> implements Storage<T> {
   // Fields
 
   private readonly _client: RedisClientType
   private readonly _prefix: string
+  private readonly _schema: z.ZodSchema<T> | undefined
+  private readonly _throwOnParseError: boolean
 
   // Constructor
 
   /**
    * Создаёт экземпляр RedisStorage.
    *
-   * @param options - Опции с Redis-клиентом и префиксом ключей
+   * @param options - Опции с Redis-клиентом, префиксом и опциональной Zod-схемой
    */
-  constructor(options: Readonly<RedisStorageOptions>) {
-    this._client = options.client
-    this._prefix = options.prefix
+  constructor({
+    client,
+    prefix,
+    schema,
+    throwOnParseError = false,
+  }: Readonly<RedisStorageOptions<T>>) {
+    this._client = client
+    this._prefix = prefix
+    this._schema = schema
+    this._throwOnParseError = throwOnParseError
   }
 
   // Methods
 
   /** Сохраняет значение по ключу с опциональным TTL (в миллисекундах). */
-  async set(key: string, value: string, ttl?: number): Promise<void> {
+  async set(key: string, value: T, ttl?: number): Promise<void> {
+    const stringValue = JSON.stringify(value)
     const fullKey = `${this._prefix}${key}`
 
     if (ttl != null && ttl !== Number.POSITIVE_INFINITY) {
-      await this._client.setEx(fullKey, Math.floor(ttl / 1_000), value)
+      const ttlSeconds = Math.floor(ttl / 1_000)
+      await this._client.setEx(fullKey, ttlSeconds, stringValue)
     } else {
-      await this._client.set(fullKey, value)
+      await this._client.set(fullKey, stringValue)
     }
   }
 
   /** Получает значение по ключу. */
-  async get(key: string): Promise<string | undefined> {
+  async get(key: string): Promise<T | undefined> {
     const fullKey = `${this._prefix}${key}`
-    const value = await this._client.get(fullKey)
-    return value ?? undefined
+    const stringValue = await this._client.get(fullKey)
+
+    if (stringValue == null) return undefined
+
+    try {
+      const value = JSON.parse(stringValue)
+      const parsedValue = this._schema?.parse(value) ?? (value as T)
+
+      return parsedValue
+    } catch (error) {
+      if (this._throwOnParseError) throw error
+      return undefined
+    }
   }
 
   /** Удаляет значение по ключу. */
