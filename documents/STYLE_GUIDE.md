@@ -12,6 +12,7 @@
 - [Файлы](#-файлы)
 - [Форматирование](#-форматирование)
 - [Рекомендации](#-рекомендации)
+- [Тесты](#-тесты)
 - [Нарушения правил](#️-нарушения-правил)
 
 ## 📦 Импорты
@@ -22,8 +23,9 @@
 
 1. **Встроенные модули Node.js** (с префиксом `node:`)
 2. **Сторонние библиотеки** (third-party)
-3. **Пакеты монорепо** (например, `@moontalk/library-text`, `@moontalk/library-types`)
-4. **Модули внутри подпроекта** (через алиас `@/`)
+3. **Пакеты @moontalk/** (опубликованные в npm: `@moontalk/text`, `@moontalk/types`, `@moontalk/uuids`, `@moontalk/contacts` и т.п.)
+4. **Пакеты монорепо** (workspace-пакеты, например `@moontalk/monorepo-package-1`)
+5. **Модули внутри подпроекта** (через алиас `@/`)
 
    Если в монорепо есть основное приложение и вспомогательная библиотека (например, `app` и `lib`), **импорты из `@/app` должны идти перед импортами из `@/lib`**.
 
@@ -32,8 +34,9 @@
 import { Readable } from "node:stream"
 import { randomUUID } from "node:crypto"
 import { useState, useEffect } from "react"
-import { toCamelCase } from "@moontalk/library-text"
-import type { DeepReadonly } from "@moontalk/library-types"
+import { toCamelCase } from "@moontalk/text"
+import type { DeepReadonly } from "@moontalk/types"
+import { sharedUtil } from "@moontalk/monorepo-package-1"
 import { MyComponent } from "@/app/components/MyComponent.js"
 import type { ComponentProps } from "@/lib/types.js"
 import { helper } from "./helper.js"
@@ -48,7 +51,7 @@ import { helper } from "./helper.js"
 ```typescript
 // ✅ Правильно
 import { MyComponent } from "@/components/MyComponent.js"
-import { helper } from "@/lib/utils.js"
+import { formatDate } from "@/lib/utils.js"
 import { helper } from "./helper.js"
 
 // ⚠️ Допустимо, но предпочтительнее @/
@@ -78,7 +81,7 @@ import { MyComponent } from "@/components/MyComponent"
 // ✅ Правильно
 import type { ComponentProps } from "react"
 import { useState, type FC } from "react"
-import type { DeepReadonly } from "@moontalk/library-types"
+import type { DeepReadonly } from "@moontalk/types"
 ```
 
 ## 🌐 Языки
@@ -90,7 +93,9 @@ import type { DeepReadonly } from "@moontalk/library-types"
 - Имена переменных, функций, типов, классов
 - Сообщения, не предназначенные для конечного пользователя (внутренние ошибки, логи и т.п.) — можно хардкодить на английском
 - Сообщения для пользователя — желательно локализовывать
-- Коммиты, названия веток, PR
+- Коммиты — на русском
+- Названия веток — на английском
+- Заголовки PR — на русском
 
 ### JSDoc
 
@@ -230,11 +235,11 @@ export function format_date() {}
 
 ### Именование файлов
 
-- **Примитивы shadcn/ui** (при использовании): `kebab-case.tsx` (как генерирует shadcn — для простоты, например `button.tsx`, `checkbox.tsx`)
+- **Third-party библиотеки**: если библиотека и её сгенерированные файлы и/или конфиги используют другое соглашение — следовать ему
 - **Компоненты, классы, схемы, типы**: `PascalCase` — когда файл целиком посвящён одной сущности (например `Badge.tsx`, `UserTable.tsx`, `DatabaseSchema.ts`). Если в файле много классов и нет одного явного центрального — `kebab-case`
 - **Хуки**: `kebab-case.ts` (например `use-map-variant.ts`)
 - **Всё остальное**: `kebab-case` (утилиты, хелперы и т.п.)
-- **camelCase в названиях файлов не использовать** (кроме сгенерированных внешней зависимостью)
+- **Другие форматы нейминга** (camelCase, UPPER_CASE и т.п.) — нежелательны
 
 ## 🔢 Null и Undefined
 
@@ -267,7 +272,7 @@ if (value == null) {
 const element = document.getElementById("id") ?? undefined
 ```
 
-**Важно:** Предпочтение `undefined` вместо `null` означает выбор значения, а не синтаксиса. Использование `?` или `| undefined` в типах зависит от контекста. Если в проекте есть утилита `FullyUndefinable` — предпочтительно использовать её для поддержки обоих вариантов.
+**Важно:** Предпочтение `undefined` вместо `null` означает выбор значения, а не синтаксиса. Использование `?` или `| undefined` в типах зависит от контекста. Если в проекте доступен `@moontalk/types`, предпочтительно использовать утилиту `FullyUndefinable` для поддержки обоих вариантов.
 
 ### Использование операторов
 
@@ -330,7 +335,7 @@ export type ComponentProps = {
 
 ### Опциональные свойства
 
-**В 90% случаев предпочтительно поддерживать оба способа записи опциональных свойств** (`?` и `| undefined`). Если в проекте есть утилита `FullyUndefinable` — используйте её.
+**В 90% случаев предпочтительно поддерживать оба способа записи опциональных свойств** (`?` и `| undefined`). Если в проекте доступен `@moontalk/types`, используйте утилиту `FullyUndefinable`.
 
 В объектных типах явно указывайте `| undefined` для опциональных свойств:
 
@@ -343,7 +348,7 @@ export type UserMetadata = {
   age: number | undefined
 }
 
-// ⚠️ Допустимо, но предпочтительнее FullyUndefinable (если доступна в проекте)
+// ⚠️ Допустимо, но предпочтительнее FullyUndefinable (если доступен @moontalk/types)
 export type UserMetadata = {
   id: string
   name?: string | undefined
@@ -363,18 +368,20 @@ export class ApiClient {
 
 ### Утилиты типов
 
-Если в проекте есть библиотека типов (например `@moontalk/library-types`), используйте утилиты:
+**Если в проекте есть библиотека типов** (например `@moontalk/types`), предпочтительно использовать её утилиты:
 
 - `DeepReadonly<T>` — для глубоко readonly-типов
 - `FullyUndefinable<T>` — для полностью опциональных типов (поддерживает и `?`, и `| undefined`)
+
+Если `@moontalk/types` недоступен, используйте встроенные `Readonly` и явное `| undefined` в типах.
 
 #### Использование FullyUndefinable
 
 `FullyUndefinable` позволяет поддерживать оба способа записи опциональных свойств (`?` и `| undefined`), делая типы более гибкими:
 
 ```typescript
-// ✅ Правильно (прямое применение, если утилита доступна в проекте)
-import type { FullyUndefinable } from "@moontalk/library-types"
+// ✅ Правильно (если @moontalk/types доступен в проекте)
+import type { FullyUndefinable } from "@moontalk/types"
 
 export type ApiOptions = FullyUndefinable<{
   baseUrl: string
@@ -393,7 +400,7 @@ const options2: ApiOptions = { baseUrl: baseUrl, timeout: timeout, retries: unde
 
 ```typescript
 // ✅ Правильно (расширение базового типа)
-import type { FullyUndefinable } from "@moontalk/library-types"
+import type { FullyUndefinable } from "@moontalk/types"
 
 export type ApiOptions = FullyUndefinable<{
   baseUrl: string
@@ -409,6 +416,13 @@ export type ExtendedApiOptions = ApiOptions &
 
 ## 📄 Файлы
 
+### Структура проекта
+
+- **Библиотеки**: основная папка с кодом всегда называется `lib/`
+- **Приложения**: основной код может быть в `src/`, `app/` и т.п.
+- **Проекты с экспортом** (не только библиотеки): публичное API размещается в `lib/`
+- **Папка `lib/`** может содержать не только публичное API; если в проекте есть `lib/`, это может быть и общий код (например, `@sos-map/app`)
+
 ### Структура файла
 
 Файлы должны быть организованы в следующем порядке:
@@ -417,13 +431,13 @@ export type ExtendedApiOptions = ApiOptions &
 2. Типы и интерфейсы
 3. Константы
 4. Функции/компоненты
-5. Экспорты
+5. Экспорты (inline — см. раздел «Экспорты» ниже)
 
 ```typescript
 // ✅ Правильно
 import { useState, useEffect } from "react"
 import type { ComponentProps } from "react"
-import { toCamelCase } from "@moontalk/library-text"
+import { toCamelCase } from "@moontalk/text"
 import type { UserMetadata } from "@/lib/types.js"
 
 export type MyComponentProps = {
@@ -466,8 +480,9 @@ export const MyComponent: FC<Props> = ({ value, onChange }) => {
 
   const handleChange = useCallback(
     (newValue: string) => {
-      setInternalValue(newValue)
-      onChange?.(newValue)
+      const formatted = formatValue(newValue)
+      setInternalValue(formatted)
+      onChange?.(formatted)
     },
     [onChange]
   )
@@ -516,13 +531,45 @@ export { MyComponent }
 
 ### Настройки Biome
 
-Рекомендуется использовать [Biome](https://biomejs.dev/) для форматирования. Основные настройки:
+Рекомендуется использовать [Biome](https://biomejs.dev/) для форматирования. Минимальный общий конфиг (на основе конфигов в проекте):
+
+```json
+{
+  "$schema": "https://biomejs.dev/schemas/2.4.6/schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "assist": { "actions": { "source": { "organizeImports": "off" } } },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "semicolons": "asNeeded",
+      "trailingCommas": "es5",
+      "arrowParentheses": "asNeeded"
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "style": { "noNonNullAssertion": "off" },
+      "suspicious": { "noExplicitAny": "warn" }
+    }
+  }
+}
+```
+
+Основные настройки:
 
 - **Отступ**: 2 пробела
 - **Ширина строки**: 100 символов
-- **Стиль кавычек**: двойные кавычки
 - **Точка с запятой**: только где необходимо (`asNeeded`)
 - **Завершающие запятые**: стиль ES5
+- **organizeImports**: `off` — порядок импортов задаётся вручную (см. [Импорты](#-импорты))
+- **$schema**: версию schema смотрите на [biomejs.dev](https://biomejs.dev/)
 
 ### Комментарии
 
@@ -779,9 +826,34 @@ if (value == null) {
 if (user == null) return undefined
 ```
 
+### Async/await
+
+Предпочитайте `async/await` вместо цепочек `.then()`. Для асинхронных функций явно указывайте тип возврата `Promise<T>`:
+
+```typescript
+// ✅ Правильно
+export async function fetchUser(id: string): Promise<User | undefined> {
+  const response = await fetch(`/api/users/${id}`)
+  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+  return (await response.json()) as User
+}
+```
+
+При параллельных запросах используйте `Promise.all`:
+
+```typescript
+// ✅ Правильно
+const [user, posts] = await Promise.all([
+  fetchUser(userId),
+  fetchPosts(userId),
+])
+```
+
+Ошибки обрабатывайте через `try/catch` или пробрасывайте выше. Не проглатывайте исключения.
+
 ### Использование Readonly и DeepReadonly
 
-Используйте `Readonly` и `DeepReadonly` (если доступен в проекте) для параметров, когда переданный объект не должен изменяться — для более явного API. `DeepReadonly` — для вложенных объектов. Для массивов и объектов-констант — встроенный `readonly`:
+Используйте `Readonly` и `DeepReadonly` (если `@moontalk/types` доступен в проекте) для параметров, когда переданный объект не должен изменяться — для более явного API. `DeepReadonly` — для вложенных объектов. Для массивов и объектов-констант — встроенный `readonly`:
 
 ```typescript
 // ✅ Правильно (параметры)
@@ -809,7 +881,7 @@ export interface UserMetadata {}
 
 ### Оптимизация производительности в React
 
-При использовании React применяйте `useCallback` и `useMemo` для оптимизации:
+При использовании React рекомендуется применять `useCallback` и `useMemo` там, где это даёт пользу:
 
 ```typescript
 // ✅ Правильно
@@ -830,12 +902,12 @@ const memoizedValue = useMemo(() => {
 }, [dependencies])
 ```
 
-**Используйте `useCallback` для:**
+**Имеет смысл использовать `useCallback` для:**
 
 - Обработчиков событий, передаваемых в дочерние компоненты
 - Функций, используемых в зависимостях других хуков
 
-**Используйте `useMemo` для:**
+**Имеет смысл использовать `useMemo` для:**
 
 - Тяжёлых вычислений
 - Значений, используемых в зависимостях других хуков
@@ -869,6 +941,54 @@ const processed = items.map(item => {
 })
 ```
 
+## 🧪 Тесты
+
+### Раннер и ассерты
+
+В Node.js-проектах используется встроенный `node:test` и `node:assert`:
+
+```typescript
+import { test } from "node:test"
+import assert from "node:assert"
+import { toCamelCase } from "@/functions/cases.js"
+
+test("toCamelCase converts strings correctly", () => {
+  assert.strictEqual(toCamelCase("hello world"), "helloWorld")
+  assert.strictEqual(toCamelCase("hello-world"), "helloWorld")
+})
+```
+
+### Именование и структура тестов
+
+- **Файлы**: `*.test.ts` в папке `tests/` или рядом с тестируемым модулем
+- **Структура `tests/`**: рекомендуется синхронизировать со структурой папки с основным кодом (см. [Структура проекта](#структура-проекта): `lib/`, `src/`, `app/` — как бы она ни называлась). Если таких папок несколько, можно добавить соответствующие подразделы в `tests/` (например, `tests/lib/`, `tests/app/`)
+- **Описание теста**: кратко, что проверяется (на английском или русском — по соглашению проекта)
+
+### Асинхронные тесты
+
+Для асинхронного кода используйте `async` в колбеке теста:
+
+```typescript
+test("translate returns result on success", async () => {
+  const result = await translate({ text: "Hello", source: "en", target: "ru", fetch: mockFetch })
+  assert.strictEqual(result.translatedText, "Привет")
+})
+
+test("translate throws Error on 400 status", async () => {
+  try {
+    await translate({ text: "test", source: "en", target: "ru", fetch: mockFetch400 })
+    assert.fail("Should have thrown Error")
+  } catch (error) {
+    assert(error instanceof Error)
+    assert(error.message.includes("400"))
+  }
+})
+```
+
+### Моки
+
+Для внешних зависимостей (fetch, БД, API) передавайте моки через параметры (dependency injection), а не через глобальную подмену.
+
 ## ⚠️ Нарушения правил
 
 ### Проверка соответствия
@@ -890,25 +1010,30 @@ pnpm run format
 
 При ревью кода обращайте внимание на следующее:
 
-1. **Код и сообщения не на английском**: Имена, строки, коммиты — english-first
-2. **Отсутствие JSDoc у публичного API**: Обязателен для экспортируемых функций, типов, классов
-3. **JSDoc не на русском**: Документация к API пишется на русском
-4. **Секционные комментарии на русском**: State, Effects, Handlers, Render, Utils — на английском
-5. **Неправильный формат JSDoc**: Однострочные — `/** Текст */`, многострочные — с `*` на каждой строке
-6. **camelCase в названиях файлов**: Не использовать (кроме сгенерированных)
-7. **Относительные импорты `../../`**: Всегда заменяйте на `@/`
-8. **Константы в UPPER_CASE или PascalCase**: Должны быть в camelCase
-9. **Приватные поля без подчёркивания**: Все приватные поля должны начинаться с `_`
-10. **Использование `null` вместо `undefined`**: Предпочитайте `undefined`, кроме работы со сторонним кодом
-11. **Параметры без `Readonly`/`DeepReadonly`**: Объектные параметры, которые не должны изменяться, оборачивайте в `Readonly` или `DeepReadonly` (если доступен) для более явного API
-12. **Опциональные свойства без `| undefined`**: Всегда явно указывайте `| undefined` для опциональных свойств
-13. **Использование `if-else` вместо `switch-case`**: При трёх и более вариантах предпочитайте `switch-case`
-14. **Неравномерное форматирование управляющих конструкций**: Последовательные `if` должны быть отформатированы одинаково
-15. **Экспорты в конце файла**: Используйте inline export вместо экспортов в конце файла
-16. **Отсутствие секций в React-компонентах** (при использовании React): Используйте комментарии для разделения секций (State, Effects, Handlers, Render, Utils)
-17. **Отсутствие оптимизации в React** (при использовании React): Используйте `useCallback` и `useMemo` для обработчиков и тяжёлых вычислений
-18. **Избыточные фигурные скобки в лямбдах**: Пишите лямбды без фигурных скобок и `return`, если это одно выражение
-19. **Комментарии без разделения пустыми строками**: Секционные комментарии должны быть отделены пустыми строками с обеих сторон (кроме начала блока)
+1. **Код и сообщения не на английском**: Имена, строки — english-first
+2. **Коммиты не на русском**: Сообщения коммитов пишутся на русском
+3. **Названия веток не на английском**: Названия веток пишутся на английском
+4. **Отсутствие JSDoc у публичного API**: Обязателен для экспортируемых функций, типов, классов
+5. **JSDoc не на русском**: Документация к API пишется на русском
+6. **Секционные комментарии на русском**: State, Effects, Handlers, Render, Utils — на английском
+7. **Неправильный формат JSDoc**: Однострочные — `/** Текст */`, многострочные — с `*` на каждой строке
+8. **Другие форматы нейминга в названиях файлов**: Нежелательны (см. kebab-case, PascalCase для соответствующих типов файлов)
+9. **Относительные импорты `../../`**: Всегда заменяйте на `@/`
+10. **Константы в UPPER_CASE или PascalCase**: Должны быть в camelCase
+11. **Приватные поля без подчёркивания**: Все приватные поля должны начинаться с `_`
+12. **Использование `null` вместо `undefined`**: Предпочитайте `undefined`, кроме работы со сторонним кодом
+13. **Параметры без `Readonly`/`DeepReadonly`**: Объектные параметры, которые не должны изменяться, оборачивайте в `Readonly` или `DeepReadonly` (если `@moontalk/types` доступен в проекте) для более явного API
+14. **Опциональные свойства без `| undefined`**: Всегда явно указывайте `| undefined` для опциональных свойств
+15. **Использование `if-else` вместо `switch-case`**: При трёх и более вариантах предпочитайте `switch-case`
+16. **Неравномерное форматирование управляющих конструкций**: Последовательные `if` должны быть отформатированы одинаково
+17. **Экспорты в конце файла**: Используйте inline export вместо экспортов в конце файла
+18. **Отсутствие секций в React-компонентах** (при использовании React): Используйте комментарии для разделения секций (State, Effects, Handlers, Render, Utils)
+19. **Отсутствие useCallback/useMemo в React** (при использовании React): Не используются `useCallback` и `useMemo` для обработчиков и тяжёлых вычислений там, где это даёт пользу
+20. **Избыточные фигурные скобки в лямбдах**: Пишите лямбды без фигурных скобок и `return`, если это одно выражение
+21. **Комментарии без разделения пустыми строками**: Секционные комментарии должны быть отделены пустыми строками с обеих сторон (кроме начала блока)
+22. **Тесты не в `node:test`** (Node.js-проекты): Используйте `node:test` и `node:assert`
+23. **Моки через глобальную подмену**: Передавайте моки через параметры (dependency injection)
+24. **Заголовки PR не на русском**: Заголовки PR пишутся на русском
 
 ### Автоматическая проверка
 
