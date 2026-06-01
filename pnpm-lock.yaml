@@ -12,8 +12,8 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0
       '@moontalk/types':
-        specifier: ^1.2.0
-        version: 1.2.0
+        specifier: ^1.7.0
+        version: 1.7.0
       redis:
         specifier: '>=4.7.0'
         version: 5.11.0
@@ -304,8 +304,8 @@ packages:
     resolution: {integrity: sha512-hXy+DXDfWFOqK2AGZBdI3CkYAgvD/jJYmNp3DHrSF8etBoGg32dJXxwWug6VtI6VgITtT7uJs2zXEPr3DLrhGA==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/fs-extras/2.0.0/fs-extras-2.0.0.tgz}
     engines: {node: '>=22.0.0'}
 
-  '@moontalk/types@1.2.0':
-    resolution: {integrity: sha512-anUVuIWqvwoS7UYmUtFtfBn2Bl50rXGNgQrZUOHWdTIxz5L1en6aD63Fw0efEQtQRmFV/eR5MvoAew+Sa8ERqg==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/types/1.2.0/types-1.2.0.tgz}
+  '@moontalk/types@1.7.0':
+    resolution: {integrity: sha512-aMQjHEvX26KLDcAPDJ6oOumyAwTeOXSjjxoP3kk4WqP75vo5RqSorubk1Z6wQACsY8r0Sdv+8joC4BzOG6H1gg==, tarball: https://registry.gitflic.ru/company/moontalk/package/-/npm/@moontalk/types/1.7.0/types-1.7.0.tgz}
     engines: {node: '>=22.0.0'}
 
   '@napi-rs/wasm-runtime@1.1.1':
@@ -988,9 +988,9 @@ snapshots:
 
   '@moontalk/fs-extras@2.0.0':
     dependencies:
-      '@moontalk/types': 1.2.0
+      '@moontalk/types': 1.7.0
 
-  '@moontalk/types@1.2.0': {}
+  '@moontalk/types@1.7.0': {}
 
   '@napi-rs/wasm-runtime@1.1.1':
     dependencies:

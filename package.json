@@ -25,7 +25,7 @@
   },
   "dependencies": {
     "@moontalk/fs-extras": "^2.0.0",
-    "@moontalk/types": "^1.2.0",
+    "@moontalk/types": "^1.7.0",
     "zod": "^4.2.1"
   },
   "devDependencies": {
