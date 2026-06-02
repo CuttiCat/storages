@@ -1,6 +1,6 @@
-# @moontalk/storages
+# @cutticat/storages
 
-Библиотека для работы с key-value хранилищами с поддержкой TTL в проекте MoonTalk.
+Библиотека для работы с key-value хранилищами с поддержкой TTL в проекте CuttiCat.
 
 ## Содержание
 
@@ -27,7 +27,7 @@
 ## Установка
 
 ```bash
-pnpm i @moontalk/storages
+pnpm i @cutticat/storages
 ```
 
 Для использования хранилищ Node.js нужны peer dependencies:
@@ -37,12 +37,12 @@ pnpm i redis   # для RedisStorage
 pnpm i pg      # для PgStorage
 ```
 
-`FileStorage` использует `@moontalk/fs-extras` (входит в зависимости).
+`FileStorage` использует `@cutticat/fs-extras` (входит в зависимости).
 
 ## Быстрый старт
 
 ```typescript
-import { InMemoryStorage } from "@moontalk/storages"
+import { InMemoryStorage } from "@cutticat/storages"
 
 const storage = new InMemoryStorage<string>()
 await storage.set("key", "value", 60000)
@@ -54,7 +54,7 @@ const value = await storage.get("key")
 ```typescript
 import { z } from "zod"
 import { createClient } from "redis"
-import { RedisStorage } from "@moontalk/storages/node"
+import { RedisStorage } from "@cutticat/storages/node"
 
 const client = createClient({ url: "redis://localhost:6379" })
 await client.connect()
@@ -72,8 +72,8 @@ const user = await storage.get("user:1")
 
 ## Точки входа
 
-- **`@moontalk/storages`** — neutral: Storage, InMemoryStorage, NullStorage.
-- **`@moontalk/storages/node`** — node: то же + FileStorage, RedisStorage, PgStorage (требуют `redis` / `pg`).
+- **`@cutticat/storages`** — neutral: Storage, InMemoryStorage, NullStorage.
+- **`@cutticat/storages/node`** — node: то же + FileStorage, RedisStorage, PgStorage (требуют `redis` / `pg`).
 
 ## API
 
@@ -94,7 +94,7 @@ const user = await storage.get("user:1")
 
 ### `FileStorage<T>`
 
-Хранилище на файловой системе (Node.js). Сохраняет каждое значение в отдельный JSON-файл. Использует `@moontalk/fs-extras`.
+Хранилище на файловой системе (Node.js). Сохраняет каждое значение в отдельный JSON-файл. Использует `@cutticat/fs-extras`.
 
 **Опции:**
 
@@ -123,7 +123,7 @@ const user = await storage.get("user:1")
 **Опции:**
 
 - `pool` — пул соединений pg
-- `tableName` — имя таблицы (по умолчанию `moontalk_pg_storage`)
+- `tableName` — имя таблицы (по умолчанию `cutticat_pg_storage`)
 - `schema` — опциональная Zod-схема для валидации при чтении
 - `throwOnParseError` — при true выбрасывает ошибку при невалидных данных (по умолчанию false, возвращает undefined)
 - `now` — функция для получения текущего времени (по умолчанию `Date.now`, полезна для тестов)

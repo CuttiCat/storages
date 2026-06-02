@@ -1,6 +1,6 @@
-# 📝 Руководство по стилю MoonTalk
+# 📝 Руководство по стилю CuttiCat
 
-> Руководство по стилю кода для TypeScript-проектов MoonTalk. Универсальный гайд — можно использовать в любом проекте компании.
+> Руководство по стилю кода для TypeScript-проектов CuttiCat. Универсальный гайд — можно использовать в любом проекте компании.
 
 ## 📋 Содержание
 
@@ -23,8 +23,8 @@
 
 1. **Встроенные модули Node.js** (с префиксом `node:`)
 2. **Сторонние библиотеки** (third-party)
-3. **Пакеты @moontalk/** (опубликованные в npm: `@moontalk/text`, `@moontalk/types`, `@moontalk/uuids`, `@moontalk/contacts` и т.п.)
-4. **Пакеты монорепо** (workspace-пакеты, например `@moontalk/monorepo-package-1`)
+3. **Пакеты @cutticat/** (опубликованные в npm: `@cutticat/text`, `@cutticat/types`, `@cutticat/uuids`, `@cutticat/contacts` и т.п.)
+4. **Пакеты монорепо** (workspace-пакеты, например `@cutticat/monorepo-package-1`)
 5. **Модули внутри подпроекта** (через алиас `@/`)
 
    Если в монорепо есть основное приложение и вспомогательная библиотека (например, `app` и `lib`), **импорты из `@/app` должны идти перед импортами из `@/lib`**.
@@ -34,9 +34,9 @@
 import { Readable } from "node:stream"
 import { randomUUID } from "node:crypto"
 import { useState, useEffect } from "react"
-import { toCamelCase } from "@moontalk/text"
-import type { DeepReadonly } from "@moontalk/types"
-import { sharedUtil } from "@moontalk/monorepo-package-1"
+import { toCamelCase } from "@cutticat/text"
+import type { DeepReadonly } from "@cutticat/types"
+import { sharedUtil } from "@cutticat/monorepo-package-1"
 import { MyComponent } from "@/app/components/MyComponent.js"
 import type { ComponentProps } from "@/lib/types.js"
 import { helper } from "./helper.js"
@@ -81,7 +81,7 @@ import { MyComponent } from "@/components/MyComponent"
 // ✅ Правильно
 import type { ComponentProps } from "react"
 import { useState, type FC } from "react"
-import type { DeepReadonly } from "@moontalk/types"
+import type { DeepReadonly } from "@cutticat/types"
 ```
 
 ## 🌐 Языки
@@ -272,7 +272,7 @@ if (value == null) {
 const element = document.getElementById("id") ?? undefined
 ```
 
-**Важно:** Предпочтение `undefined` вместо `null` означает выбор значения, а не синтаксиса. Использование `?` или `| undefined` в типах зависит от контекста. Если в проекте доступен `@moontalk/types`, предпочтительно использовать утилиту `FullyUndefinable` для поддержки обоих вариантов.
+**Важно:** Предпочтение `undefined` вместо `null` означает выбор значения, а не синтаксиса. Использование `?` или `| undefined` в типах зависит от контекста. Если в проекте доступен `@cutticat/types`, предпочтительно использовать утилиту `FullyUndefinable` для поддержки обоих вариантов.
 
 ### Использование операторов
 
@@ -335,7 +335,7 @@ export type ComponentProps = {
 
 ### Опциональные свойства
 
-**В 90% случаев предпочтительно поддерживать оба способа записи опциональных свойств** (`?` и `| undefined`). Если в проекте доступен `@moontalk/types`, используйте утилиту `FullyUndefinable`.
+**В 90% случаев предпочтительно поддерживать оба способа записи опциональных свойств** (`?` и `| undefined`). Если в проекте доступен `@cutticat/types`, используйте утилиту `FullyUndefinable`.
 
 В объектных типах явно указывайте `| undefined` для опциональных свойств:
 
@@ -348,7 +348,7 @@ export type UserMetadata = {
   age: number | undefined
 }
 
-// ⚠️ Допустимо, но предпочтительнее FullyUndefinable (если доступен @moontalk/types)
+// ⚠️ Допустимо, но предпочтительнее FullyUndefinable (если доступен @cutticat/types)
 export type UserMetadata = {
   id: string
   name?: string | undefined
@@ -368,20 +368,20 @@ export class ApiClient {
 
 ### Утилиты типов
 
-**Если в проекте есть библиотека типов** (например `@moontalk/types`), предпочтительно использовать её утилиты:
+**Если в проекте есть библиотека типов** (например `@cutticat/types`), предпочтительно использовать её утилиты:
 
 - `DeepReadonly<T>` — для глубоко readonly-типов
 - `FullyUndefinable<T>` — для полностью опциональных типов (поддерживает и `?`, и `| undefined`)
 
-Если `@moontalk/types` недоступен, используйте встроенные `Readonly` и явное `| undefined` в типах.
+Если `@cutticat/types` недоступен, используйте встроенные `Readonly` и явное `| undefined` в типах.
 
 #### Использование FullyUndefinable
 
 `FullyUndefinable` позволяет поддерживать оба способа записи опциональных свойств (`?` и `| undefined`), делая типы более гибкими:
 
 ```typescript
-// ✅ Правильно (если @moontalk/types доступен в проекте)
-import type { FullyUndefinable } from "@moontalk/types"
+// ✅ Правильно (если @cutticat/types доступен в проекте)
+import type { FullyUndefinable } from "@cutticat/types"
 
 export type ApiOptions = FullyUndefinable<{
   baseUrl: string
@@ -400,7 +400,7 @@ const options2: ApiOptions = { baseUrl: baseUrl, timeout: timeout, retries: unde
 
 ```typescript
 // ✅ Правильно (расширение базового типа)
-import type { FullyUndefinable } from "@moontalk/types"
+import type { FullyUndefinable } from "@cutticat/types"
 
 export type ApiOptions = FullyUndefinable<{
   baseUrl: string
@@ -437,7 +437,7 @@ export type ExtendedApiOptions = ApiOptions &
 // ✅ Правильно
 import { useState, useEffect } from "react"
 import type { ComponentProps } from "react"
-import { toCamelCase } from "@moontalk/text"
+import { toCamelCase } from "@cutticat/text"
 import type { UserMetadata } from "@/lib/types.js"
 
 export type MyComponentProps = {
@@ -853,7 +853,7 @@ const [user, posts] = await Promise.all([
 
 ### Использование Readonly и DeepReadonly
 
-Используйте `Readonly` и `DeepReadonly` (если `@moontalk/types` доступен в проекте) для параметров, когда переданный объект не должен изменяться — для более явного API. `DeepReadonly` — для вложенных объектов. Для массивов и объектов-констант — встроенный `readonly`:
+Используйте `Readonly` и `DeepReadonly` (если `@cutticat/types` доступен в проекте) для параметров, когда переданный объект не должен изменяться — для более явного API. `DeepReadonly` — для вложенных объектов. Для массивов и объектов-констант — встроенный `readonly`:
 
 ```typescript
 // ✅ Правильно (параметры)
@@ -1022,7 +1022,7 @@ pnpm run format
 10. **Константы в UPPER_CASE или PascalCase**: Должны быть в camelCase
 11. **Приватные поля без подчёркивания**: Все приватные поля должны начинаться с `_`
 12. **Использование `null` вместо `undefined`**: Предпочитайте `undefined`, кроме работы со сторонним кодом
-13. **Параметры без `Readonly`/`DeepReadonly`**: Объектные параметры, которые не должны изменяться, оборачивайте в `Readonly` или `DeepReadonly` (если `@moontalk/types` доступен в проекте) для более явного API
+13. **Параметры без `Readonly`/`DeepReadonly`**: Объектные параметры, которые не должны изменяться, оборачивайте в `Readonly` или `DeepReadonly` (если `@cutticat/types` доступен в проекте) для более явного API
 14. **Опциональные свойства без `| undefined`**: Всегда явно указывайте `| undefined` для опциональных свойств
 15. **Использование `if-else` вместо `switch-case`**: При трёх и более вариантах предпочитайте `switch-case`
 16. **Неравномерное форматирование управляющих конструкций**: Последовательные `if` должны быть отформатированы одинаково

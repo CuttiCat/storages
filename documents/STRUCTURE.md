@@ -1,6 +1,6 @@
-# Структура @moontalk/storages
+# Структура @cutticat/storages
 
-> Организация файлов и директорий библиотеки storages MoonTalk
+> Организация файлов и директорий библиотеки storages CuttiCat
 
 ## Содержание
 
@@ -10,7 +10,7 @@
 
 ## Обзор
 
-`@moontalk/storages` — standalone-библиотека для работы с хранилищами (key-value) с поддержкой TTL. Предоставляет интерфейс `Storage`, реализации `NullStorage`, `InMemoryStorage`, `FileStorage`, `RedisStorage`, `PgStorage`. Собирается в два ESM-модуля: neutral (Storage, NullStorage, InMemoryStorage) и node (+ FileStorage, RedisStorage, PgStorage). Исходники в `lib/`, тесты в `tests/`, артефакты — в `dist/`.
+`@cutticat/storages` — standalone-библиотека для работы с хранилищами (key-value) с поддержкой TTL. Предоставляет интерфейс `Storage`, реализации `NullStorage`, `InMemoryStorage`, `FileStorage`, `RedisStorage`, `PgStorage`. Собирается в два ESM-модуля: neutral (Storage, NullStorage, InMemoryStorage) и node (+ FileStorage, RedisStorage, PgStorage). Исходники в `lib/`, тесты в `tests/`, артефакты — в `dist/`.
 
 ## Корневая директория
 

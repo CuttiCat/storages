@@ -1,4 +1,4 @@
-# Скрипты @moontalk/storages
+# Скрипты @cutticat/storages
 
 > Документация по скриптам [`package.json`](../package.json) библиотеки storages
 

@@ -1,6 +1,6 @@
 import type { z } from "zod"
 import type { RedisClientType } from "redis"
-import type { FullyUndefinable } from "@moontalk/types"
+import type { FullyUndefinable } from "@cutticat/types"
 import type { Storage } from "./Storage.js"
 
 /** Опции для создания RedisStorage. */
@@ -28,7 +28,7 @@ export type RedisStorageOptions<T = unknown> = {
  * @example
  * ```typescript
  * import { createClient } from "redis"
- * import { RedisStorage } from "@moontalk/storages/node"
+ * import { RedisStorage } from "@cutticat/storages/node"
  *
  * const client = createClient({ url: "redis://localhost:6379" })
  * await client.connect()

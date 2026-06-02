@@ -2,7 +2,7 @@ import assert from "node:assert"
 import { join } from "node:path"
 import { test } from "node:test"
 import { z } from "zod"
-import { withTempDir, writeJsonFile } from "@moontalk/fs-extras"
+import { withTempDir, writeJsonFile } from "@cutticat/fs-extras"
 import { FileStorage } from "@/FileStorage.js"
 
 /** Простой keyToPath для тестов: ключ → dir/key.json */

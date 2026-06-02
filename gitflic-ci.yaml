@@ -40,8 +40,8 @@ publish:
   needs: [test, build]
   script:
     - |
-      echo "@moontalk:registry=https://registry.gitflic.ru/company/moontalk/package/-/npm/" > .npmrc
-      echo "//registry.gitflic.ru/company/moontalk/package/-/npm/:_authToken=${GITFLIC_NPM_TOKEN}" >> .npmrc
+      echo "@cutticat:registry=https://registry.gitflic.ru/company/cutticat/package/-/npm/" > .npmrc
+      echo "//registry.gitflic.ru/company/cutticat/package/-/npm/:_authToken=${GITFLIC_NPM_TOKEN}" >> .npmrc
 
     - pnpm publish --no-git-checks
   rules:

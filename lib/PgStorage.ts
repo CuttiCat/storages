@@ -1,6 +1,6 @@
 import type { z } from "zod"
 import type { Pool } from "pg"
-import type { FullyUndefinable } from "@moontalk/types"
+import type { FullyUndefinable } from "@cutticat/types"
 import type { Storage } from "./Storage.js"
 
 /** Опции для создания PgStorage. */
@@ -30,7 +30,7 @@ export type PgStorageOptions<T = unknown> = {
  * @example
  * ```typescript
  * import { Pool } from "pg"
- * import { PgStorage } from "@moontalk/storages/node"
+ * import { PgStorage } from "@cutticat/storages/node"
  *
  * const pool = new Pool({ connectionString: process.env.DATABASE_URL })
  * const storage = new PgStorage({ pool, tableName: "app_cache" })
@@ -57,7 +57,7 @@ export class PgStorage<T = unknown> implements Storage<T> {
    */
   constructor({
     pool,
-    tableName = "moontalk_pg_storage",
+    tableName = "cutticat_pg_storage",
     schema,
     throwOnParseError = false,
     now = Date.now,

@@ -1,8 +1,8 @@
 import { join, resolve } from "node:path"
 import { rm } from "node:fs/promises"
 import { z, ZodError } from "zod"
-import { canAccess, ensureDirectoryExists, readJsonFile, writeJsonFile } from "@moontalk/fs-extras"
-import type { FullyUndefinable } from "@moontalk/types"
+import { canAccess, ensureDirectoryExists, readJsonFile, writeJsonFile } from "@cutticat/fs-extras"
+import type { FullyUndefinable } from "@cutticat/types"
 import type { Storage } from "./Storage.js"
 
 /** Опции для создания FileStorage. */
@@ -32,7 +32,7 @@ export type FileStorageOptions<T = unknown> = {
  *
  * @example
  * ```typescript
- * import { FileStorage } from "@moontalk/storages/node"
+ * import { FileStorage } from "@cutticat/storages/node"
  *
  * const storage = new FileStorage({ rootDir: "./data/cache" })
  * await storage.set("key", { id: 1 }, 60000)
