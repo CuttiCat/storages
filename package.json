@@ -6,6 +6,7 @@
   },
   "version": "1.0.0",
   "description": "CuttiCat storages with TTL library",
+  "author": "Maksim Victorovich Fomin",
   "type": "module",
   "packageManager": "pnpm@10.17.0",
   "engines": {
