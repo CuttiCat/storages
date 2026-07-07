@@ -3,29 +3,29 @@ import type { Pool } from "pg"
 import type { FullyUndefinable } from "@cutticat/types"
 import type { Storage } from "./Storage.js"
 
-/** Опции для создания PgStorage. */
+/** Options for creating PgStorage. */
 export type PgStorageOptions<T = unknown> = {
-  /** Пул соединений PostgreSQL (из пакета pg) */
+  /** PostgreSQL connection pool (from the pg package) */
   pool: Pool
 } & FullyUndefinable<{
-  /** Имя таблицы */
+  /** Table name */
   tableName: string
-  /** Опциональная Zod-схема для валидации при чтении */
+  /** Optional Zod schema for validation on read */
   schema: z.ZodSchema<T>
-  /** Если true, при ошибке парсинга/валидации выбрасывать ошибку вместо возврата undefined */
+  /** When true, throw on parse/validation errors instead of returning undefined */
   throwOnParseError: boolean
-  /** Функция для получения текущего времени (по умолчанию Date.now, полезна для тестов) */
+  /** Function to get the current time (default Date.now, useful for tests) */
   now: () => number
 }>
 
 /**
- * Хранилище на основе PostgreSQL.
- * Использует таблицу с колонками key, value (jsonb), expires_at.
- * Сериализует значения в JSON при записи, десериализует при чтении.
- * Опционально валидирует через Zod-схему.
- * Требует peer dependency `pg`.
+ * PostgreSQL-based storage.
+ * Uses a table with key, value (jsonb), and expires_at columns.
+ * Serializes values to JSON on write and deserializes on read.
+ * Optionally validates via a Zod schema.
+ * Requires the `pg` peer dependency.
  *
- * @template T - Тип хранимых значений (по умолчанию unknown)
+ * @template T - Type of stored values (default unknown)
  *
  * @example
  * ```typescript
@@ -51,9 +51,9 @@ export class PgStorage<T = unknown> implements Storage<T> {
   // Constructor
 
   /**
-   * Создаёт экземпляр PgStorage.
+   * Creates a PgStorage instance.
    *
-   * @param options - Опции с пулом, именем таблицы и опциональной Zod-схемой
+   * @param options - Options with pool, table name, and optional Zod schema
    */
   constructor({
     pool,
@@ -73,7 +73,7 @@ export class PgStorage<T = unknown> implements Storage<T> {
 
   // - Public
 
-  /** Сохраняет значение по ключу с опциональным TTL (в миллисекундах). */
+  /** Stores a value by key with optional TTL (in milliseconds). */
   async set(key: string, value: T, ttl?: number): Promise<void> {
     await this._ensureTable()
 
@@ -90,7 +90,7 @@ export class PgStorage<T = unknown> implements Storage<T> {
     )
   }
 
-  /** Получает значение по ключу. */
+  /** Gets a value by key. */
   async get(key: string): Promise<T | undefined> {
     await this._ensureTable()
 
@@ -118,13 +118,13 @@ export class PgStorage<T = unknown> implements Storage<T> {
     }
   }
 
-  /** Удаляет значение по ключу. */
+  /** Deletes a value by key. */
   async delete(key: string): Promise<void> {
     await this._ensureTable()
     await this._pool.query(`DELETE FROM ${this._tableName} WHERE key = $1`, [key])
   }
 
-  /** Очищает все записи в таблице хранилища. */
+  /** Clears all entries in the storage table. */
   async clear(): Promise<void> {
     await this._ensureTable()
     await this._pool.query(`DELETE FROM ${this._tableName}`)
@@ -132,7 +132,7 @@ export class PgStorage<T = unknown> implements Storage<T> {
 
   // - Private
 
-  /** Создаёт таблицу при первом обращении. */
+  /** Creates the table on first access. */
   private async _ensureTable(): Promise<void> {
     if (this._initialized) return
 

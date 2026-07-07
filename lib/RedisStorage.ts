@@ -3,27 +3,27 @@ import type { RedisClientType } from "redis"
 import type { FullyUndefinable } from "@cutticat/types"
 import type { Storage } from "./Storage.js"
 
-/** Опции для создания RedisStorage. */
+/** Options for creating RedisStorage. */
 export type RedisStorageOptions<T = unknown> = {
-  /** Redis-клиент (createClient из пакета redis) */
+  /** Redis client (createClient from the redis package) */
   client: RedisClientType
-  /** Префикс для всех ключей (например, "app:cache:") */
+  /** Prefix for all keys (e.g. "app:cache:") */
   prefix: string
 } & FullyUndefinable<{
-  /** Опциональная Zod-схема для валидации при чтении */
+  /** Optional Zod schema for validation on read */
   schema: z.ZodSchema<T>
-  /** Если true, при ошибке парсинга/валидации выбрасывать ошибку вместо возврата undefined */
+  /** When true, throw on parse/validation errors instead of returning undefined */
   throwOnParseError: boolean
 }>
 
 /**
- * Хранилище на основе Redis с поддержкой TTL.
- * Сериализует значения в JSON при записи, десериализует при чтении.
- * Опционально валидирует через Zod-схему.
- * Использует префикс для всех ключей и TTL через SETEX.
- * Требует peer dependency `redis`.
+ * Redis-based storage with TTL support.
+ * Serializes values to JSON on write and deserializes on read.
+ * Optionally validates via a Zod schema.
+ * Uses a prefix for all keys and TTL via SETEX.
+ * Requires the `redis` peer dependency.
  *
- * @template T - Тип хранимых значений (по умолчанию unknown)
+ * @template T - Type of stored values (default unknown)
  *
  * @example
  * ```typescript
@@ -47,9 +47,9 @@ export class RedisStorage<T = unknown> implements Storage<T> {
   // Constructor
 
   /**
-   * Создаёт экземпляр RedisStorage.
+   * Creates a RedisStorage instance.
    *
-   * @param options - Опции с Redis-клиентом, префиксом и опциональной Zod-схемой
+   * @param options - Options with Redis client, prefix, and optional Zod schema
    */
   constructor({
     client,
@@ -65,7 +65,7 @@ export class RedisStorage<T = unknown> implements Storage<T> {
 
   // Methods
 
-  /** Сохраняет значение по ключу с опциональным TTL (в миллисекундах). */
+  /** Stores a value by key with optional TTL (in milliseconds). */
   async set(key: string, value: T, ttl?: number): Promise<void> {
     const stringValue = JSON.stringify(value)
     const fullKey = `${this._prefix}${key}`
@@ -78,7 +78,7 @@ export class RedisStorage<T = unknown> implements Storage<T> {
     }
   }
 
-  /** Получает значение по ключу. */
+  /** Gets a value by key. */
   async get(key: string): Promise<T | undefined> {
     const fullKey = `${this._prefix}${key}`
     const stringValue = await this._client.get(fullKey)
@@ -96,13 +96,13 @@ export class RedisStorage<T = unknown> implements Storage<T> {
     }
   }
 
-  /** Удаляет значение по ключу. */
+  /** Deletes a value by key. */
   async delete(key: string): Promise<void> {
     const fullKey = `${this._prefix}${key}`
     await this._client.del(fullKey)
   }
 
-  /** Очищает все ключи с префиксом хранилища. */
+  /** Clears all keys with the storage prefix. */
   async clear(): Promise<void> {
     const pattern = `${this._prefix}*`
     const keys = await this._client.keys(pattern)

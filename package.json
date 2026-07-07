@@ -1,12 +1,24 @@
 {
   "name": "@cutticat/storages",
   "publishConfig": {
-    "registry": "https://registry.gitflic.ru/company/cutticat/package/-/npm/",
-    "access": "restricted"
+    "access": "public"
   },
   "version": "1.0.0",
   "description": "CuttiCat storages with TTL library",
   "author": "Maksim Victorovich Fomin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitflic.ru/project/cutticat-npm/storages.git"
+  },
+  "keywords": [
+    "storage",
+    "key-value",
+    "ttl",
+    "cache",
+    "redis",
+    "postgres",
+    "cutticat"
+  ],
   "type": "module",
   "packageManager": "pnpm@10.17.0",
   "engines": {

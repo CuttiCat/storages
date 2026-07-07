@@ -1,45 +1,45 @@
 # @cutticat/storages
 
-Библиотека для работы с key-value хранилищами с поддержкой TTL в проекте CuttiCat.
+Key-value storage library with TTL support.
 
-## Содержание
+## Contents
 
-- [Обзор](#обзор)
-- [Установка](#установка)
-- [Быстрый старт](#быстрый-старт)
-- [Точки входа](#точки-входа)
+- [Overview](#overview)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Entry points](#entry-points)
 - [API](#api)
-- [Документация](#документация)
-- [Требования](#требования)
+- [Documentation](#documentation)
+- [Requirements](#requirements)
 
-## Обзор
+## Overview
 
-Библиотека предоставляет интерфейс `Storage<T>` (set, get, delete, clear) и реализации:
+The library provides a `Storage<T>` interface (set, get, delete, clear) and implementations:
 
-- **NullStorage** — пустое хранилище (для тестов и моков)
-- **InMemoryStorage** — хранит значения в памяти (любой тип, без сериализации)
-- **FileStorage** — хранит JSON-файлы на диске (Node.js)
-- **RedisStorage** — хранит JSON в Redis с опциональной Zod-валидацией
-- **PgStorage** — хранит JSON в PostgreSQL с опциональной Zod-валидацией
+- **NullStorage** — empty storage (for tests and mocks)
+- **InMemoryStorage** — stores values in memory (any type, no serialization)
+- **FileStorage** — stores JSON files on disk (Node.js)
+- **RedisStorage** — stores JSON in Redis with optional Zod validation
+- **PgStorage** — stores JSON in PostgreSQL with optional Zod validation
 
-Все хранилища поддерживают опциональное время жизни записей (TTL).
+All storages support optional time-to-live (TTL) for entries.
 
-## Установка
+## Installation
 
 ```bash
 pnpm i @cutticat/storages
 ```
 
-Для использования хранилищ Node.js нужны peer dependencies:
+Node.js storages require peer dependencies:
 
 ```bash
-pnpm i redis   # для RedisStorage
-pnpm i pg      # для PgStorage
+pnpm i redis   # for RedisStorage
+pnpm i pg      # for PgStorage
 ```
 
-`FileStorage` использует `@cutticat/fs-extras` (входит в зависимости).
+`FileStorage` uses `@cutticat/fs-extras` (included as a dependency).
 
-## Быстрый старт
+## Quick start
 
 ```typescript
 import { InMemoryStorage } from "@cutticat/storages"
@@ -49,7 +49,7 @@ await storage.set("key", "value", 60000)
 const value = await storage.get("key")
 ```
 
-С Redis и Zod-схемой:
+With Redis and a Zod schema:
 
 ```typescript
 import { z } from "zod"
@@ -70,78 +70,79 @@ await storage.set("user:1", { id: 1, name: "John" }, 60000)
 const user = await storage.get("user:1")
 ```
 
-## Точки входа
+## Entry points
 
 - **`@cutticat/storages`** — neutral: Storage, InMemoryStorage, NullStorage.
-- **`@cutticat/storages/node`** — node: то же + FileStorage, RedisStorage, PgStorage (требуют `redis` / `pg`).
+- **`@cutticat/storages/node`** — node: same + FileStorage, RedisStorage, PgStorage (require `redis` / `pg`).
 
 ## API
 
-### `Storage<T>` (интерфейс)
+### `Storage<T>` (interface)
 
-- `set(key, value, ttl?)` — сохраняет значение с опциональным TTL (мс)
-- `get(key)` — возвращает значение или undefined
-- `delete(key)` — удаляет запись
-- `clear()` — очищает хранилище
+- `set(key, value, ttl?)` — stores a value with optional TTL (ms)
+- `get(key)` — returns the value or undefined
+- `delete(key)` — removes an entry
+- `clear()` — clears the storage
 
 ### `NullStorage<T>`
 
-Пустое хранилище: ничего не сохраняет, всегда возвращает undefined. Для тестов и моков.
+Empty storage: stores nothing, always returns undefined. For tests and mocks.
 
 ### `InMemoryStorage<T>`
 
-Хранилище в памяти. Хранит значения как есть (без JSON). Подходит для любых типов.
+In-memory storage. Stores values as-is (no JSON). Suitable for any type.
 
 ### `FileStorage<T>`
 
-Хранилище на файловой системе (Node.js). Сохраняет каждое значение в отдельный JSON-файл. Использует `@cutticat/fs-extras`.
+File system storage (Node.js). Stores each value in a separate JSON file. Uses `@cutticat/fs-extras`.
 
-**Опции:**
+**Options:**
 
-- `rootDir` — корневая директория для файлов
-- `schema` — опциональная Zod-схема для валидации при чтении
-- `throwOnParseError` — при true выбрасывает ошибку при невалидных данных (по умолчанию false)
-- `throwOnReadError` — при true выбрасывает ошибку при ошибке чтения файла (по умолчанию false)
-- `now` — функция для получения текущего времени (по умолчанию `Date.now`, полезна для тестов)
-- `keyToPath` — функция преобразования ключа в путь к файлу (по умолчанию base64url, полезна для тестов)
+- `rootDir` — root directory for files
+- `schema` — optional Zod schema for validation on read
+- `throwOnParseError` — when true, throws on invalid data (default false)
+- `throwOnReadError` — when true, throws on file read errors (default false)
+- `now` — function to get the current time (default `Date.now`, useful for tests)
+- `keyToPath` — function to map a key to a file path (default base64url, useful for tests)
 
 ### `RedisStorage<T>`
 
-Хранилище на Redis. Сериализует в JSON при записи, десериализует при чтении.
+Redis storage. Serializes to JSON on write, deserializes on read.
 
-**Опции:**
+**Options:**
 
-- `client` — Redis-клиент
-- `prefix` — префикс для всех ключей
-- `schema` — опциональная Zod-схема для валидации при чтении
-- `throwOnParseError` — при true выбрасывает ошибку при невалидных данных (по умолчанию false, возвращает undefined)
+- `client` — Redis client
+- `prefix` — prefix for all keys
+- `schema` — optional Zod schema for validation on read
+- `throwOnParseError` — when true, throws on invalid data (default false, returns undefined)
 
 ### `PgStorage<T>`
 
-Хранилище на PostgreSQL. Сериализует в JSON при записи, десериализует при чтении. Создаёт таблицу при первом обращении.
+PostgreSQL storage. Serializes to JSON on write, deserializes on read. Creates the table on first access.
 
-**Опции:**
+**Options:**
 
-- `pool` — пул соединений pg
-- `tableName` — имя таблицы (по умолчанию `cutticat_pg_storage`)
-- `schema` — опциональная Zod-схема для валидации при чтении
-- `throwOnParseError` — при true выбрасывает ошибку при невалидных данных (по умолчанию false, возвращает undefined)
-- `now` — функция для получения текущего времени (по умолчанию `Date.now`, полезна для тестов)
+- `pool` — pg connection pool
+- `tableName` — table name (default `cutticat_pg_storage`)
+- `schema` — optional Zod schema for validation on read
+- `throwOnParseError` — when true, throws on invalid data (default false, returns undefined)
+- `now` — function to get the current time (default `Date.now`, useful for tests)
 
-## Документация
+## Documentation
 
-Подробная документация:
+See also:
 
-- [Структура проекта](documents/STRUCTURE.md)
-- [Скрипты](documents/SCRIPTS.md)
-- [Руководство по стилю](documents/STYLE_GUIDE.md)
+- [Project structure](documents/STRUCTURE.md)
+- [Scripts](documents/SCRIPTS.md)
+- [Style guide](documents/STYLE_GUIDE.md)
+- [Contributing](documents/CONTRIBUTING.md)
 
-Полная документация API доступна в JSDoc-комментариях.
+Full API documentation is available in JSDoc comments.
 
-## Требования
+## Requirements
 
 - Node.js >= 22.0.0
 - pnpm >= 10.17.0
 - TypeScript >= 5.9.0
-- redis >= 4.7.0 (для RedisStorage)
-- pg >= 8.0.0 (для PgStorage)
+- redis >= 4.7.0 (for RedisStorage)
+- pg >= 8.0.0 (for PgStorage)

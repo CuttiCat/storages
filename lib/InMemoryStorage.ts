@@ -1,11 +1,11 @@
 import type { Storage } from "./Storage.js"
 
 /**
- * Хранилище в памяти с поддержкой TTL.
- * Использует Map для хранения данных и setTimeout для автоматического удаления по истечении TTL.
- * Работает как в браузере, так и в Node.js.
+ * In-memory storage with TTL support.
+ * Uses a Map for data and setTimeout for automatic removal when TTL expires.
+ * Works in both the browser and Node.js.
  *
- * @template T - Тип хранимых значений (по умолчанию unknown)
+ * @template T - Type of stored values (default unknown)
  *
  * @example
  * ```typescript
@@ -22,7 +22,7 @@ export class InMemoryStorage<T = unknown> implements Storage<T> {
 
   // Methods
 
-  /** Сохраняет значение по ключу с опциональным TTL (в миллисекундах). */
+  /** Stores a value by key with optional TTL (in milliseconds). */
   async set(key: string, value: T, ttl?: number): Promise<void> {
     const oldDeleter = this._deleters.get(key)
     if (oldDeleter != null) clearTimeout(oldDeleter)
@@ -37,12 +37,12 @@ export class InMemoryStorage<T = unknown> implements Storage<T> {
     }
   }
 
-  /** Получает значение по ключу. */
+  /** Gets a value by key. */
   async get(key: string): Promise<T | undefined> {
     return this._values.get(key)
   }
 
-  /** Удаляет значение по ключу. */
+  /** Deletes a value by key. */
   async delete(key: string): Promise<void> {
     const oldDeleter = this._deleters.get(key)
     if (oldDeleter != null) clearTimeout(oldDeleter)
@@ -51,7 +51,7 @@ export class InMemoryStorage<T = unknown> implements Storage<T> {
     this._deleters.delete(key)
   }
 
-  /** Очищает все значения из хранилища. */
+  /** Clears all values from the storage. */
   async clear(): Promise<void> {
     for (const deleter of this._deleters.values()) clearTimeout(deleter)
     this._values.clear()

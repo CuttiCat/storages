@@ -1,171 +1,173 @@
-# 📝 Руководство по стилю CuttiCat
+# CuttiCat Open Source Style Guide
 
-> Руководство по стилю кода для TypeScript-проектов CuttiCat. Универсальный гайд — можно использовать в любом проекте компании.
+> Code style for **`@cutticat/*` npm packages** — public TypeScript libraries maintained on [GitFlic](https://gitflic.ru/project/cutticat-npm) and published to [npmjs.com](https://www.npmjs.com/org/cutticat).
 
-## 📋 Содержание
+This guide applies to every package in the `cutticat-npm` organization. Copy it into each repository’s `documents/` folder when onboarding a new package.
 
-- [Импорты](#-импорты)
-- [Языки](#-языки)
-- [Именование](#️-именование)
-- [Null и Undefined](#-null-и-undefined)
-- [Типы и интерфейсы](#-типы-и-интерфейсы)
-- [Файлы](#-файлы)
-- [Форматирование](#-форматирование)
-- [Рекомендации](#-рекомендации)
-- [Тесты](#-тесты)
-- [Нарушения правил](#️-нарушения-правил)
+## Table of contents
 
-## 📦 Импорты
+- [Imports](#imports)
+- [Languages](#languages)
+- [Naming](#naming)
+- [Null and undefined](#null-and-undefined)
+- [Types and interfaces](#types-and-interfaces)
+- [Files](#files)
+- [Formatting](#formatting)
+- [Recommendations](#recommendations)
+- [Tests](#tests)
+- [React (when applicable)](#react-when-applicable)
+- [Rule violations](#rule-violations)
 
-### Порядок импортов
+## Imports
 
-Импорты должны быть организованы в следующем порядке (без пустых строк между импортами; они образуют один непрерывный блок):
+### Import order
 
-1. **Встроенные модули Node.js** (с префиксом `node:`)
-2. **Сторонние библиотеки** (third-party)
-3. **Пакеты @cutticat/** (опубликованные в npm: `@cutticat/text`, `@cutticat/types`, `@cutticat/uuids`, `@cutticat/contacts` и т.п.)
-4. **Пакеты монорепо** (workspace-пакеты, например `@cutticat/monorepo-package-1`)
-5. **Модули внутри подпроекта** (через алиас `@/`)
+Imports must appear in this order as **one continuous block** (no blank lines between import lines):
 
-   Если в монорепо есть основное приложение и вспомогательная библиотека (например, `app` и `lib`), **импорты из `@/app` должны идти перед импортами из `@/lib`**.
+1. **Node.js built-ins** (with the `node:` prefix)
+2. **Third-party packages**
+3. **`@cutticat/*` packages** (sibling libraries from the same org)
+4. **Relative imports** within the package (`./` and `../` only — see below)
 
 ```typescript
-// ✅ Правильно
-import { Readable } from "node:stream"
+// ✅ Correct
 import { randomUUID } from "node:crypto"
-import { useState, useEffect } from "react"
+import { Readable } from "node:stream"
+import { z } from "zod"
 import { toCamelCase } from "@cutticat/text"
 import type { DeepReadonly } from "@cutticat/types"
-import { sharedUtil } from "@cutticat/monorepo-package-1"
-import { MyComponent } from "@/app/components/MyComponent.js"
-import type { ComponentProps } from "@/lib/types.js"
+import { formatUser } from "./format-user.js"
+import type { UserMetadata } from "../types.js"
+```
+
+### Relative imports
+
+In standalone npm libraries, source code lives under `lib/`. Use relative imports between modules in the same package:
+
+- **Prefer** `./` for siblings and `../` for the parent directory (one level up)
+- **Avoid** paths two or more levels up (`../../`) — restructure modules instead
+
+```typescript
+// ✅ Correct
 import { helper } from "./helper.js"
+import type { Config } from "../config.js"
+
+// ❌ Wrong
+import { something } from "../../internal/something.js"
 ```
 
-### Использование алиаса `@/`
+If a consuming application uses a path alias such as `@/`, that is an **app-level** convention. Do not introduce `@/` inside `@cutticat/*` library source unless the package already standardizes on it.
 
-- **В проектах с алиасом `@/`**: используйте его для импортов вместо длинных относительных путей
-- **Относительные импорты**: только для соседних файлов (один уровень вверх `../`)
-- **Строго избегать**: относительных импортов на два уровня и выше (`../../`)
+### File extensions
+
+Always include the `.js` extension in import specifiers (even for `.ts` source files) when the project enables `verbatimModuleSyntax`.
 
 ```typescript
-// ✅ Правильно
-import { MyComponent } from "@/components/MyComponent.js"
-import { formatDate } from "@/lib/utils.js"
-import { helper } from "./helper.js"
+// ✅ Correct
+import { toCamelCase } from "./cases.js"
 
-// ⚠️ Допустимо, но предпочтительнее @/
-import { helper } from "../utils/helper.js"
-
-// ❌ Неправильно
-import { something } from "../../lib/something.js"
+// ❌ Wrong
+import { toCamelCase } from "./cases"
 ```
 
-### Расширения файлов
+### Type-only imports
 
-Всегда указывайте расширение `.js` в импортах (даже для TypeScript-файлов), если в проекте включён `verbatimModuleSyntax`.
-
-```typescript
-// ✅ Правильно
-import { MyComponent } from "@/components/MyComponent.js"
-
-// ❌ Неправильно
-import { MyComponent } from "@/components/MyComponent"
-```
-
-### Импорт типов
-
-Используйте `import type` для импорта только типов:
+Use `import type` for type-only imports:
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 import type { ComponentProps } from "react"
 import { useState, type FC } from "react"
 import type { DeepReadonly } from "@cutticat/types"
 ```
 
-## 🌐 Языки
+## Languages
 
-### English-first
+### English only
 
-**Весь код и все сообщения, которые генерирует код, — на английском.** Разработка ведётся в режиме english-first:
+**All human-readable text in these repositories must be written in English.**
 
-- Имена переменных, функций, типов, классов
-- Сообщения, не предназначенные для конечного пользователя (внутренние ошибки, логи и т.п.) — можно хардкодить на английском
-- Сообщения для пользователя — желательно локализовывать
-- Коммиты — на русском
-- Названия веток — на английском
-- Заголовки PR — на русском
+This includes:
+
+- Identifiers (variables, functions, types, classes) — already English by convention
+- **JSDoc** on public and private API
+- **Inline comments**
+- **Error messages**, assertion text, and log messages emitted by library code
+- **README**, `documents/`, CHANGELOG, and other docs
+- **Test names** and test failure messages
+- **Commit messages**, branch names, PR titles, and issue descriptions (English preferred; consistency matters more than perfection)
+
+User-facing UI copy in applications that *consume* these libraries may be localized separately. The libraries themselves stay English.
 
 ### JSDoc
 
-**JSDoc-комментарии пишутся на русском.**
+**JSDoc is required for all public API** (exported functions, types, classes, and constants intended for consumers).
 
-- **Обязателен** для всего публичного API модулей (экспортируемые функции, типы, классы)
-- **Опционален, но желателен** для приватных сущностей
+- **Required** — exported symbols
+- **Optional but encouraged** — internal helpers when behavior is non-obvious
 
-Формат:
+Format:
 
-- **Однострочный**: `/** Комментарий */`
-- **Многострочный**:
+- **Single-line**: `/** Short description. */`
+- **Multi-line**:
 
 ```typescript
 /**
- * Очень длинный комментарий,
- * описывающий функцию или тип.
+ * Longer description spanning
+ * multiple lines when needed.
  */
 ```
 
 ```typescript
-// ✅ Правильно (однострочный)
-/** Преобразует строку в camelCase */
+// ✅ Correct (single-line)
+/** Converts a string to camelCase. */
 export function toCamelCase(value: string): string {}
 
-// ✅ Правильно (многострочный)
+// ✅ Correct (multi-line)
 /**
- * Загружает данные пользователя по идентификатору.
- * Кэширует результат на 5 минут.
+ * Loads a user record by id.
+ * Results are cached for five minutes.
  */
 export async function fetchUser(id: string): Promise<User> {}
 
-// ❌ Неправильно (однострочный с лишними переносами)
+// ❌ Wrong (single-line with unnecessary line breaks)
 /**
- * Короткий комментарий
+ * Short comment
  */
 export function format() {}
 ```
 
-### Комментарии в коде
+### Code comments
 
-**Обычные комментарии желательно писать на русском.** Комментарии, делящие код на секции, — на английском (как в примерах: State, Effects, Handlers, Render, Utils).
+- **Section headers** (State, Effects, Handlers, Render, Utils) — English
+- **Explanatory comments** — English
 
 ```typescript
-// ✅ Правильно (секционный комментарий — английский)
-export const MyComponent = () => {
+// ✅ Correct
+export const processBatch = () => {
   // State
 
-  const [value, setValue] = useState(0)
+  const [count, setCount] = useState(0)
 
-  // Объяснение неочевидной логики — русский
-  // Нужно синхронизировать с сервером из-за кэширования
+  // Sync with server because responses are cached upstream
   useEffect(() => {
     syncWithServer()
-  }, [value])
+  }, [count])
 
   // Render
 
-  return <div>{value}</div>
+  return count
 }
 ```
 
-## 🏷️ Именование
+## Naming
 
-### Константы
+### Constants
 
-Все константы должны быть в **camelCase**:
+All constants use **camelCase**:
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 export const defaultConfigNames: readonly string[] = ["config.json"]
 export const defaultTimeout: number = 5000
 export const secondsPer = {
@@ -173,37 +175,37 @@ export const secondsPer = {
   hour: 60 * 60,
 }
 
-// ❌ Неправильно
+// ❌ Wrong
 export const DEFAULT_CONFIG_NAMES = ["config.json"]
 export const DefaultConfigNames = ["config.json"]
 ```
 
-### Типы, интерфейсы и классы
+### Types, interfaces, and classes
 
-Используйте **PascalCase** для:
+Use **PascalCase** for:
 
-- Типов (`type`)
-- Интерфейсов (`interface`)
-- Классов
+- `type` aliases
+- `interface` (rare — see [type vs interface](#type-vs-interface))
+- `class`
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 export type ComponentProps = {}
 export type UserMetadata = {}
 export interface ApiResponse {}
 export class ApiClient {}
 
-// ❌ Неправильно
+// ❌ Wrong
 export type componentProps = {}
 export type userMetadata = {}
 ```
 
-### Приватные поля и методы класса
+### Private class fields and methods
 
-Приватные поля и методы должны начинаться с **подчёркивания** (`_`):
+Private fields and methods start with an **underscore** (`_`):
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 export class ApiClient {
   private readonly _baseUrl: string
   private readonly _timeout: number
@@ -211,48 +213,48 @@ export class ApiClient {
   private _makeRequest() {}
 }
 
-// ❌ Неправильно
+// ❌ Wrong
 export class ApiClient {
   private readonly baseUrl: string
   private makeRequest() {}
 }
 ```
 
-### Функции и переменные
+### Functions and variables
 
-Используйте **camelCase** для функций и переменных:
+Use **camelCase**:
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 export function handleClick() {}
 export function formatDate() {}
 const userId = "123"
 
-// ❌ Неправильно
+// ❌ Wrong
 export function HandleClick() {}
 export function format_date() {}
 ```
 
-### Именование файлов
+### File names
 
-- **Third-party библиотеки**: если библиотека и её сгенерированные файлы и/или конфиги используют другое соглашение — следовать ему
-- **Компоненты, классы, схемы, типы**: `PascalCase` — когда файл целиком посвящён одной сущности (например `Badge.tsx`, `UserTable.tsx`, `DatabaseSchema.ts`). Если в файле много классов и нет одного явного центрального — `kebab-case`
-- **Хуки**: `kebab-case.ts` (например `use-map-variant.ts`)
-- **Всё остальное**: `kebab-case` (утилиты, хелперы и т.п.)
-- **Другие форматы нейминга** (camelCase, UPPER_CASE и т.п.) — нежелательны
+- **Third-party conventions**: follow the library’s own naming if you add config or generated files
+- **Single primary export** (component, class, schema, type module): `PascalCase` — e.g. `UserTable.tsx`, `DatabaseSchema.ts`. If a file contains many peers with no clear centerpiece, use `kebab-case`
+- **Hooks**: `kebab-case.ts` — e.g. `use-map-variant.ts`
+- **Everything else**: `kebab-case` (utilities, helpers, etc.)
+- **Other patterns** (camelCase file names, `UPPER_CASE`, etc.) — avoid
 
-## 🔢 Null и Undefined
+## Null and undefined
 
-### Предпочтение undefined
+### Prefer undefined
 
-**Всегда предпочитайте `undefined` вместо `null`**, за исключением:
+**Always prefer `undefined` over `null`**, except when:
 
-1. Проверок на nullability (когда нужно явно проверять `== null`)
-2. Работы со сторонним кодом (например, внешние API, браузерные API)
-3. Специфических случаев, когда это действительно оправдано
+1. Checking nullability explicitly (`value == null`)
+2. Interoping with third-party code (external APIs, browser APIs)
+3. A specific case truly requires `null`
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 export type UserMetadata = {
   name: string | undefined
   email: string | undefined
@@ -263,25 +265,25 @@ function getUser(id: string): Promise<UserMetadata | undefined> {
   // ...
 }
 
-// Проверка на nullability (допустимо)
+// Nullability check (allowed)
 if (value == null) {
   throw new Error("Value is required")
 }
 
-// Работа с браузерными API (допустимо, они могут возвращать null)
+// Browser APIs may return null (allowed)
 const element = document.getElementById("id") ?? undefined
 ```
 
-**Важно:** Предпочтение `undefined` вместо `null` означает выбор значения, а не синтаксиса. Использование `?` или `| undefined` в типах зависит от контекста. Если в проекте доступен `@cutticat/types`, предпочтительно использовать утилиту `FullyUndefinable` для поддержки обоих вариантов.
+**Note:** Preferring `undefined` is about the *value*, not always the syntax. Use `?` or `| undefined` as context requires. In `@cutticat/*` packages, prefer the `FullyUndefinable` utility from `@cutticat/types` when both optional styles should be accepted.
 
-### Использование операторов
+### Operators
 
-- Используйте `??` для задания значений по умолчанию
-- Используйте `== null` для проверки на `null` или `undefined`
-- Используйте `?.` для опциональной цепочки
+- `??` — default values
+- `== null` — checks both `null` and `undefined`
+- `?.` — optional chaining
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 const name = user.name ?? undefined
 const userId = user.id ?? "none"
 logger?.debug(`User: ${userId}`)
@@ -291,18 +293,18 @@ if (value == null) {
 }
 ```
 
-## 🔷 Типы и интерфейсы
+## Types and interfaces
 
 ### type vs interface
 
-**Предпочтительно использовать `type` для всех объектных типов.** Используйте `interface` только в редких случаях, когда требуется declaration merging (расширение существующих типов из внешних библиотек).
+**Prefer `type` for all object shapes.** Use `interface` only when declaration merging is required (extending types from external libraries).
 
-- Используйте `type` для всех объектных типов, union-типов, пересечений и других сложных типов
-- Используйте `export type` для экспорта типов
-- Используйте `interface` только для расширения внешних типов через declaration merging
+- `type` — objects, unions, intersections, and complex types
+- `export type` — exporting types
+- `interface` — declaration merging only
 
 ```typescript
-// ✅ Правильно (используйте type для всех типов)
+// ✅ Correct
 export type ComponentProps = {
   title: string
   description?: string | undefined
@@ -315,32 +317,32 @@ export type UserMetadata = {
 
 export type Status = "pending" | "success" | "error"
 
-// ✅ Правильно (interface только для declaration merging)
+// ✅ Correct (declaration merging)
 declare module "react" {
   interface CSSProperties {
     "--custom-property"?: string | undefined
   }
 }
 
-// ❌ Неправильно (использование interface вместо type)
+// ❌ Wrong
 export interface ComponentProps {
   title: string
 }
 
-// ✅ Правильно
+// ✅ Correct
 export type ComponentProps = {
   title: string
 }
 ```
 
-### Опциональные свойства
+### Optional properties
 
-**В 90% случаев предпочтительно поддерживать оба способа записи опциональных свойств** (`?` и `| undefined`). Если в проекте доступен `@cutticat/types`, используйте утилиту `FullyUndefinable`.
+**In most cases, support both optional styles** (`?` and `| undefined`). In `@cutticat/*` packages, use `FullyUndefinable` from `@cutticat/types`.
 
-В объектных типах явно указывайте `| undefined` для опциональных свойств:
+In object types, prefer explicit `| undefined` for optional fields:
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 export type UserMetadata = {
   id: string
   name: string | undefined
@@ -348,7 +350,7 @@ export type UserMetadata = {
   age: number | undefined
 }
 
-// ⚠️ Допустимо, но предпочтительнее FullyUndefinable (если доступен @cutticat/types)
+// ⚠️ Allowed, but FullyUndefinable is preferred
 export type UserMetadata = {
   id: string
   name?: string | undefined
@@ -356,31 +358,27 @@ export type UserMetadata = {
 }
 ```
 
-В полях класса использование `?` допустимо:
+Optional class fields may use `?`:
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 export class ApiClient {
   public readonly timeout?: number
   private readonly _logger?: Logger | undefined
 }
 ```
 
-### Утилиты типов
+### Type utilities
 
-**Если в проекте есть библиотека типов** (например `@cutticat/types`), предпочтительно использовать её утилиты:
+Use utilities from **`@cutticat/types`** in packages that depend on it:
 
-- `DeepReadonly<T>` — для глубоко readonly-типов
-- `FullyUndefinable<T>` — для полностью опциональных типов (поддерживает и `?`, и `| undefined`)
+- `DeepReadonly<T>` — deeply readonly types
+- `FullyUndefinable<T>` — optional properties supporting both `?` and `| undefined`
 
-Если `@cutticat/types` недоступен, используйте встроенные `Readonly` и явное `| undefined` в типах.
-
-#### Использование FullyUndefinable
-
-`FullyUndefinable` позволяет поддерживать оба способа записи опциональных свойств (`?` и `| undefined`), делая типы более гибкими:
+#### FullyUndefinable
 
 ```typescript
-// ✅ Правильно (если @cutticat/types доступен в проекте)
+// ✅ Correct
 import type { FullyUndefinable } from "@cutticat/types"
 
 export type ApiOptions = FullyUndefinable<{
@@ -389,17 +387,14 @@ export type ApiOptions = FullyUndefinable<{
   retries: number
 }>
 
-// Теперь можно использовать оба варианта:
 const options1: ApiOptions = { baseUrl, timeout } // ✅
-const options2: ApiOptions = { baseUrl: baseUrl, timeout: timeout, retries: undefined } // ✅
+const options2: ApiOptions = { baseUrl, timeout, retries: undefined } // ✅
 ```
 
-#### Пересечение типов с FullyUndefinable
-
-Чтобы расширить базовый тип дополнительными опциональными полями, используйте пересечение (`&`):
+#### Extending types with FullyUndefinable
 
 ```typescript
-// ✅ Правильно (расширение базового типа)
+// ✅ Correct
 import type { FullyUndefinable } from "@cutticat/types"
 
 export type ApiOptions = FullyUndefinable<{
@@ -414,124 +409,70 @@ export type ExtendedApiOptions = ApiOptions &
   }>
 ```
 
-## 📄 Файлы
+## Files
 
-### Структура проекта
+### Project layout
 
-- **Библиотеки**: основная папка с кодом всегда называется `lib/`
-- **Приложения**: основной код может быть в `src/`, `app/` и т.п.
-- **Проекты с экспортом** (не только библиотеки): публичное API размещается в `lib/`
-- **Папка `lib/`** может содержать не только публичное API; если в проекте есть `lib/`, это может быть и общий код (например, `@sos-map/app`)
+`@cutticat/*` libraries follow a common layout:
 
-### Структура файла
+- **`lib/`** — all library source code and public API
+- **`tests/`** — test files (mirror `lib/` structure when practical)
+- **`documents/`** — contributor docs (this guide, STRUCTURE, SCRIPTS)
+- **`dist/`** — build output (generated, not edited by hand)
 
-Файлы должны быть организованы в следующем порядке:
+See `documents/STRUCTURE.md` in each package for package-specific details.
 
-1. Импорты (в указанном порядке)
-2. Типы и интерфейсы
-3. Константы
-4. Функции/компоненты
-5. Экспорты (inline — см. раздел «Экспорты» ниже)
+### File structure
+
+Order sections inside a source file as follows:
+
+1. Imports (in the order above)
+2. Types
+3. Constants
+4. Functions / classes
+5. Exports — **inline** (see [Exports](#exports))
 
 ```typescript
-// ✅ Правильно
-import { useState, useEffect } from "react"
-import type { ComponentProps } from "react"
+// ✅ Correct
 import { toCamelCase } from "@cutticat/text"
-import type { UserMetadata } from "@/lib/types.js"
+import type { UserMetadata } from "./types.js"
 
-export type MyComponentProps = {
-  title: string
-  onAction?: (() => void) | undefined
+export type FormatOptions = {
+  locale: string | undefined
 }
 
-const defaultTitle = "Default"
+const defaultLocale = "en"
 
-export function MyComponent({ title, onAction }: Readonly<MyComponentProps>) {
+export function formatName(name: string, options: Readonly<FormatOptions>) {
   // ...
 }
 ```
 
-### Структура React-компонента
+### Exports
 
-При использовании React компоненты должны быть организованы в следующем порядке:
-
-1. **State** — объявления состояния (useState, useRef)
-2. **Effects** — эффекты (useEffect)
-3. **Handlers** — обработчики событий (useCallback)
-4. **Render** — JSX-разметка
-5. **Utils** — вспомогательные функции (только для этого компонента)
+**Export symbols inline at the point of declaration:**
 
 ```typescript
-// ✅ Правильно
-export const MyComponent: FC<Props> = ({ value, onChange }) => {
-  // State
-
-  const [internalValue, setInternalValue] = useState(value)
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  // - Effects
-
-  useEffect(() => {
-    setInternalValue(value)
-  }, [value])
-
-  // - Handlers
-
-  const handleChange = useCallback(
-    (newValue: string) => {
-      const formatted = formatValue(newValue)
-      setInternalValue(formatted)
-      onChange?.(formatted)
-    },
-    [onChange]
-  )
-
-  // Render
-
-  return (
-    <div>
-      <input ref={inputRef} value={internalValue} onChange={e => handleChange(e.target.value)} />
-    </div>
-  )
-
-  // Utils
-
-  function formatValue(value: string) {
-    return value.trim()
-  }
-}
-```
-
-### Экспорты
-
-**Всё экспортируемое должно экспортироваться сразу (inline export):**
-
-```typescript
-// ✅ Правильно
-export const MyComponent = () => {
-  // ...
-}
-
-export type MyComponentProps = {
-  // ...
-}
+// ✅ Correct
+export const myConstant = 42
 
 export type MyType = string | number
 
-// ❌ Неправильно
-const MyComponent = () => {
-  // ...
-}
+export function myFunction() {}
 
-export { MyComponent }
+// ❌ Wrong
+const myFunction = () => {}
+
+export { myFunction }
 ```
 
-## 🎨 Форматирование
+Only re-export from barrel files (`lib/index.ts`) when aggregating submodules.
 
-### Настройки Biome
+## Formatting
 
-Рекомендуется использовать [Biome](https://biomejs.dev/) для форматирования. Минимальный общий конфиг (на основе конфигов в проекте):
+### Biome
+
+Packages use [Biome](https://biomejs.dev/) for linting and formatting. Typical shared settings:
 
 ```json
 {
@@ -562,140 +503,54 @@ export { MyComponent }
 }
 ```
 
-Основные настройки:
+Key settings:
 
-- **Отступ**: 2 пробела
-- **Ширина строки**: 100 символов
-- **Точка с запятой**: только где необходимо (`asNeeded`)
-- **Завершающие запятые**: стиль ES5
-- **organizeImports**: `off` — порядок импортов задаётся вручную (см. [Импорты](#-импорты))
-- **$schema**: версию schema смотрите на [biomejs.dev](https://biomejs.dev/)
+- **Indent**: 2 spaces
+- **Line width**: 100 characters
+- **Semicolons**: as needed
+- **Trailing commas**: ES5 style
+- **`organizeImports`**: `off` — import order is manual (see [Imports](#imports))
+- **`$schema`**: match the Biome version in `package.json` — see [biomejs.dev](https://biomejs.dev/)
 
-### Комментарии
+### Section comments
 
-Используйте комментарии для организации кода. Язык комментариев — см. [Языки](#-языки): секционные на английском, остальные на русском.
-
-```typescript
-// ✅ Правильно
-export const MyComponent = () => {
-  // State
-
-  const [value, setValue] = useState(0)
-
-  // - Effects
-
-  useEffect(() => {
-    // ...
-  }, [])
-
-  // - Handlers
-
-  const handleClick = useCallback(() => {
-    // ...
-  }, [])
-
-  // Render
-
-  return <div>...</div>
-
-  // Utils
-
-  function helperFunction() {
-    // ...
-  }
-}
-```
-
-**Комментарии, разделяющие код на секции (включая подсекции, например `// - Public`), должны быть отделены от остального кода пустыми строками с обеих сторон.** Исключение: если комментарий в начале блока кода (идёт на следующей строке после `{`), то пустая строка сверху не нужна:
+Use comments to structure longer functions and components. Section comments are in **English** and surrounded by **blank lines** on both sides, except when the comment is the first line inside a block:
 
 ```typescript
-// ✅ Правильно
-export const MyComponent = () => {
-  // State
+// ✅ Correct
+export const processItems = (items: readonly Item[]) => {
+  // Setup
 
-  const [value, setValue] = useState(0)
-
-  // - Effects
-
-  useEffect(() => {
-    // ...
-  }, [])
-
-  // Render
-
-  return <div>...</div>
-}
-
-// ✅ Правильно (комментарий в начале блока)
-function processData() {
-  // Initialize
-
-  const data = []
+  const buffer: Item[] = []
 
   // Process
 
-  data.forEach(item => {
-    // ...
-  })
+  for (const item of items) {
+    buffer.push(transform(item))
+  }
+
+  // Return
+
+  return buffer
 }
 ```
 
-### Пустые строки
+### Blank lines
 
-Используйте пустые строки для разделения логических блоков:
+Separate logical blocks with blank lines:
 
-- Между секциями класса
-- Между функциями/методами
+- Between class sections
+- Between functions / methods
+- Between variable declarations and subsequent statements (unless a short block reads better compact)
 
-**Объявления переменных, ветвления, try-catch, циклы и объявления функций должны быть отделены от выражений пустой строкой.** Можно пропустить, если это улучшает читаемость:
-
-- В коротких участках кода, чтобы не раздувать их
-- В местах, где близость к объявлениям переменных помогает лучше понять связь следующего кода, но для этого лучше разделять код на секции с помощью комментариев
+**Consecutive control-flow statements** (`if`, `for`, `while`, `try`) on separate lines should use **consistent** formatting:
 
 ```typescript
-// ✅ Правильно
-const value = getValue()
-
-if (value > 0) {
-  processValue(value)
-}
-
-// ✅ Правильно (короткий участок кода)
-const value = getValue()
-if (value > 0) processValue(value)
-
-// ✅ Правильно (с секциями)
-export const Component = () => {
-  // State
-
-  const value = getValue()
-
-  // Render
-
-  return <div>{value}</div>
-}
-```
-
-**Последовательные управляющие конструкции (try-catch, циклы, ветвления) должны быть разделены переносами строк, если они не записаны в одну строку:**
-
-```typescript
-// ✅ Правильно
+// ✅ Correct
 if (a) b
 if (c) d
 
-// ✅ Правильно
-if (a)
-  b
-
-if (c)
-  d
-
-// ❌ Неправильно (неравномерное форматирование)
-if (a)
-  b
-if (c) d
-
-// ✅ Правильно (с фигурными скобками для явного выравнивания)
+// ✅ Correct
 if (a) {
   b
 }
@@ -703,14 +558,19 @@ if (a) {
 if (c) {
   d
 }
+
+// ❌ Wrong (inconsistent)
+if (a)
+  b
+if (c) d
 ```
 
-### Switch vs If-Else
+### Switch vs if-else
 
-**Предпочитайте `switch-case` вместо `if-else`, особенно при трёх и более вариантах:**
+**Prefer `switch` over `if-else` chains** when there are three or more branches:
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 function getStatusColor(status: string) {
   switch (status) {
     case "success":
@@ -727,39 +587,27 @@ function getStatusColor(status: string) {
   }
 }
 
-// ⚠️ Допустимо для двух вариантов
+// ⚠️ OK for two branches
 if (status === "success") return "green"
 else return "red"
 
-// ❌ Неправильно для трёх и более вариантов
+// ❌ Wrong for three or more branches
 if (status === "success") return "green"
 else if (status === "error") return "red"
 else if (status === "warning") return "yellow"
 else return "gray"
 ```
 
-### Фигурные скобки в управляющих конструкциях
+### Braces in control flow
 
-**Предпочитайте `for`, `if` и `while` без фигурных скобок, если они содержат только одно выражение.** Для последовательных `if` используйте фигурные скобки, если форматтер задаёт разное выравнивание:
+Prefer single-statement `if` / `for` / `while` **without braces**. Use braces when it improves alignment across consecutive statements:
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 if (a) b
 if (c) d
 
-// ✅ Правильно
-if (a)
-  b
-
-if (c)
-  d
-
-// ❌ Неправильно (неравномерное форматирование)
-if (a)
-  b
-if (c) d
-
-// ✅ Правильно (с фигурными скобками для явного выравнивания)
+// ✅ Correct
 if (a) {
   b
 }
@@ -769,56 +617,42 @@ if (c) {
 }
 ```
 
-### Hoisting функций
+### Function hoisting
 
-В JavaScript/TypeScript функции объявляются с **hoisting** (подъёмом), поэтому их можно определять после использования. Это допустимо и является стилистическим выбором:
+Functions hoist in JavaScript/TypeScript — defining helpers after use is allowed:
 
 ```typescript
-// ✅ Правильно (утилиты после использования)
-export const Component = () => {
-  const value = helperFunction()
-
-  return <div>{value}</div>
+// ✅ Correct (utils after use)
+export const buildLabel = (value: string) => {
+  return helper(value)
 
   // Utils
-  function helperFunction() {
-    return "value"
+
+  function helper(input: string) {
+    return input.trim()
   }
-}
-
-// ✅ Правильно (утилиты до использования)
-export const Component = () => {
-  function helperFunction() {
-    return "value"
-  }
-
-  const value = helperFunction()
-
-  return <div>{value}</div>
 }
 ```
 
-**Утилиты, используемые только в одном компоненте, должны быть определены в конце этого компонента** (после секции Render), чтобы не загромождать начало компонента второстепенными деталями.
+**Helpers used in only one function should live at the bottom of that function** (after the main logic), not at the top.
 
-## 💡 Рекомендации
+## Recommendations
 
-### Обработка ошибок
+### Error handling
 
-Используйте стандартный Error для ошибок:
+Use standard `Error` (or a documented subclass) with **English messages**:
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 if (value == null) {
   throw new Error("Value is required")
 }
 ```
 
-### Проверки на nullability
-
-Используйте `== null` для проверки на `null` или `undefined`:
+### Nullability checks
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 if (value == null) {
   throw new Error("Value is required")
 }
@@ -828,10 +662,10 @@ if (user == null) return undefined
 
 ### Async/await
 
-Предпочитайте `async/await` вместо цепочек `.then()`. Для асинхронных функций явно указывайте тип возврата `Promise<T>`:
+Prefer `async/await` over `.then()` chains. Annotate return types as `Promise<T>`:
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 export async function fetchUser(id: string): Promise<User | undefined> {
   const response = await fetch(`/api/users/${id}`)
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
@@ -839,118 +673,77 @@ export async function fetchUser(id: string): Promise<User | undefined> {
 }
 ```
 
-При параллельных запросах используйте `Promise.all`:
+Parallel work — `Promise.all`:
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 const [user, posts] = await Promise.all([
   fetchUser(userId),
   fetchPosts(userId),
 ])
 ```
 
-Ошибки обрабатывайте через `try/catch` или пробрасывайте выше. Не проглатывайте исключения.
+Handle errors with `try/catch` or rethrow. Do not swallow exceptions silently.
 
-### Использование Readonly и DeepReadonly
+### Readonly and DeepReadonly
 
-Используйте `Readonly` и `DeepReadonly` (если `@cutticat/types` доступен в проекте) для параметров, когда переданный объект не должен изменяться — для более явного API. `DeepReadonly` — для вложенных объектов. Для массивов и объектов-констант — встроенный `readonly`:
+Wrap object parameters that must not be mutated:
 
 ```typescript
-// ✅ Правильно (параметры)
-export function processUser(user: Readonly<User>) {}
-export function processConfig(config: DeepReadonly<Config>) {}  // DeepReadonly — из библиотеки типов проекта
+import type { DeepReadonly } from "@cutticat/types"
 
-// ✅ Правильно (константы)
+// ✅ Correct
+export function processUser(user: Readonly<User>) {}
+export function processConfig(config: DeepReadonly<Config>) {}
+
 export const defaultConfigNames: readonly string[] = ["config.json"]
 const readonlyData: readonly number[] = [1, 2, 3]
 ```
 
-### Экспорт типов
+### Exporting types
 
-Всегда используйте `export type` для экспорта типов:
+Always `export type`:
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 export type UserMetadata = {}
-export type ComponentProps = {}
 export type ApiOptions = {}
 
-// ❌ Неправильно (использование interface)
+// ❌ Wrong
 export interface UserMetadata {}
 ```
 
-### Оптимизация производительности в React
+### Arrow functions
 
-При использовании React рекомендуется применять `useCallback` и `useMemo` там, где это даёт пользу:
-
-```typescript
-// ✅ Правильно
-const handleClick = useCallback(() => {
-  // обработчик
-}, [dependencies])
-
-const memoizedValue = useMemo(() => expensiveCalculation(), [dependencies])
-
-// ❌ Неправильно (создание новой функции при каждом рендере)
-const handleClick = () => {
-  // обработчик
-}
-
-// ❌ Неправильно (избыточные фигурные скобки и return)
-const memoizedValue = useMemo(() => {
-  return expensiveCalculation()
-}, [dependencies])
-```
-
-**Имеет смысл использовать `useCallback` для:**
-
-- Обработчиков событий, передаваемых в дочерние компоненты
-- Функций, используемых в зависимостях других хуков
-
-**Имеет смысл использовать `useMemo` для:**
-
-- Тяжёлых вычислений
-- Значений, используемых в зависимостях других хуков
-
-### Стрелочные функции (лямбды)
-
-**По возможности пишите лямбды без фигурных скобок и `return`, если это одно выражение:**
+Prefer expression bodies without braces when the body is a single expression:
 
 ```typescript
-// ✅ Правильно
+// ✅ Correct
 const doubled = numbers.map(n => n * 2)
 const filtered = items.filter(item => item.isActive)
-const handleClick = () => setValue(value + 1)
-const memoized = useMemo(() => expensiveCalculation(), [deps])
 
-// ❌ Неправильно (избыточные фигурные скобки и return)
+// ❌ Wrong (unnecessary braces and return)
 const doubled = numbers.map(n => {
   return n * 2
 })
-const handleClick = () => {
-  setValue(value + 1)
-}
-const memoized = useMemo(() => {
-  return expensiveCalculation()
-}, [deps])
 
-// ✅ Правильно (несколько выражений — нужны фигурные скобки)
+// ✅ Correct (multiple statements need braces)
 const processed = items.map(item => {
-  const processed = processItem(item)
-  return processed.value
+  const value = processItem(item)
+  return value.result
 })
 ```
 
-## 🧪 Тесты
+## Tests
 
-### Раннер и ассерты
+### Runner and assertions
 
-В Node.js-проектах используется встроенный `node:test` и `node:assert`:
+Node.js packages use the built-in test runner and assertions:
 
 ```typescript
-import { test } from "node:test"
 import assert from "node:assert"
-import { toCamelCase } from "@/functions/cases.js"
+import { test } from "node:test"
+import { toCamelCase } from "../lib/strings/cases.js"
 
 test("toCamelCase converts strings correctly", () => {
   assert.strictEqual(toCamelCase("hello world"), "helloWorld")
@@ -958,87 +751,147 @@ test("toCamelCase converts strings correctly", () => {
 })
 ```
 
-### Именование и структура тестов
+Run tests with:
 
-- **Файлы**: `*.test.ts` в папке `tests/` или рядом с тестируемым модулем
-- **Структура `tests/`**: рекомендуется синхронизировать со структурой папки с основным кодом (см. [Структура проекта](#структура-проекта): `lib/`, `src/`, `app/` — как бы она ни называлась). Если таких папок несколько, можно добавить соответствующие подразделы в `tests/` (например, `tests/lib/`, `tests/app/`)
-- **Описание теста**: кратко, что проверяется (на английском или русском — по соглашению проекта)
+```bash
+pnpm run test
+```
 
-### Асинхронные тесты
+### Naming and layout
 
-Для асинхронного кода используйте `async` в колбеке теста:
+- **Files**: `*.test.ts` under `tests/`
+- **Layout**: mirror `lib/` — e.g. `lib/strings/cases.ts` → `tests/strings/cases.test.ts`
+- **Descriptions**: short English phrase describing the behavior under test
+
+### Async tests
 
 ```typescript
 test("translate returns result on success", async () => {
-  const result = await translate({ text: "Hello", source: "en", target: "ru", fetch: mockFetch })
-  assert.strictEqual(result.translatedText, "Привет")
+  const result = await translate({ text: "Hello", source: "en", target: "de", fetch: mockFetch })
+  assert.strictEqual(result.translatedText, "Hallo")
 })
 
-test("translate throws Error on 400 status", async () => {
-  try {
-    await translate({ text: "test", source: "en", target: "ru", fetch: mockFetch400 })
-    assert.fail("Should have thrown Error")
-  } catch (error) {
-    assert(error instanceof Error)
-    assert(error.message.includes("400"))
-  }
+test("translate throws on HTTP 400", async () => {
+  await assert.rejects(
+    () => translate({ text: "test", source: "en", target: "de", fetch: mockFetch400 }),
+    /400/,
+  )
 })
 ```
 
-### Моки
+### Mocks
 
-Для внешних зависимостей (fetch, БД, API) передавайте моки через параметры (dependency injection), а не через глобальную подмену.
+Pass mocks through **parameters** (dependency injection). Avoid global patching when a parameter suffices.
 
-## ⚠️ Нарушения правил
+## React (when applicable)
 
-### Проверка соответствия
+Some packages or downstream apps use React. These rules apply **only when you are writing React components** — most `@cutticat/*` libraries are plain TypeScript modules.
 
-Для проверки соответствия стилю используйте линтер и форматтер проекта (например Biome):
+### Component section order
+
+1. **State** — `useState`, `useRef`
+2. **Effects** — `useEffect`
+3. **Handlers** — `useCallback`
+4. **Render** — JSX
+5. **Utils** — helpers private to the component
+
+```typescript
+// ✅ Correct
+export const MyComponent: FC<Props> = ({ value, onChange }) => {
+  // State
+
+  const [internalValue, setInternalValue] = useState(value)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  // Effects
+
+  useEffect(() => {
+    setInternalValue(value)
+  }, [value])
+
+  // Handlers
+
+  const handleChange = useCallback(
+    (newValue: string) => {
+      const formatted = formatValue(newValue)
+      setInternalValue(formatted)
+      onChange?.(formatted)
+    },
+    [onChange],
+  )
+
+  // Render
+
+  return (
+    <input ref={inputRef} value={internalValue} onChange={e => handleChange(e.target.value)} />
+  )
+
+  // Utils
+
+  function formatValue(v: string) {
+    return v.trim()
+  }
+}
+```
+
+### useCallback and useMemo
+
+```typescript
+// ✅ Correct
+const handleClick = useCallback(() => {
+  // handler body
+}, [dependencies])
+
+const memoizedValue = useMemo(() => expensiveCalculation(), [dependencies])
+
+// ❌ Wrong (new function every render when passed to children)
+const handleClick = () => {}
+
+// ❌ Wrong (unnecessary braces)
+const memoizedValue = useMemo(() => {
+  return expensiveCalculation()
+}, [dependencies])
+```
+
+Use `useCallback` for handlers passed to children or used in hook dependency arrays. Use `useMemo` for expensive derived values.
+
+## Rule violations
+
+### Checking compliance
 
 ```bash
-# Линтинг
-pnpm run lint   # или npm run lint / yarn lint
-
-# Автоисправление
-pnpm run lint:fix
-
-# Форматирование
-pnpm run format
+pnpm run lint        # check
+pnpm run lint:fix    # auto-fix
+pnpm run format      # format
 ```
 
-### Частые нарушения
+CI runs `lint`, `test` (when present), and `build` on every push; publish runs on version tags.
 
-При ревью кода обращайте внимание на следующее:
+### Common review findings
 
-1. **Код и сообщения не на английском**: Имена, строки — english-first
-2. **Коммиты не на русском**: Сообщения коммитов пишутся на русском
-3. **Названия веток не на английском**: Названия веток пишутся на английском
-4. **Отсутствие JSDoc у публичного API**: Обязателен для экспортируемых функций, типов, классов
-5. **JSDoc не на русском**: Документация к API пишется на русском
-6. **Секционные комментарии на русском**: State, Effects, Handlers, Render, Utils — на английском
-7. **Неправильный формат JSDoc**: Однострочные — `/** Текст */`, многострочные — с `*` на каждой строке
-8. **Другие форматы нейминга в названиях файлов**: Нежелательны (см. kebab-case, PascalCase для соответствующих типов файлов)
-9. **Относительные импорты `../../`**: Всегда заменяйте на `@/`
-10. **Константы в UPPER_CASE или PascalCase**: Должны быть в camelCase
-11. **Приватные поля без подчёркивания**: Все приватные поля должны начинаться с `_`
-12. **Использование `null` вместо `undefined`**: Предпочитайте `undefined`, кроме работы со сторонним кодом
-13. **Параметры без `Readonly`/`DeepReadonly`**: Объектные параметры, которые не должны изменяться, оборачивайте в `Readonly` или `DeepReadonly` (если `@cutticat/types` доступен в проекте) для более явного API
-14. **Опциональные свойства без `| undefined`**: Всегда явно указывайте `| undefined` для опциональных свойств
-15. **Использование `if-else` вместо `switch-case`**: При трёх и более вариантах предпочитайте `switch-case`
-16. **Неравномерное форматирование управляющих конструкций**: Последовательные `if` должны быть отформатированы одинаково
-17. **Экспорты в конце файла**: Используйте inline export вместо экспортов в конце файла
-18. **Отсутствие секций в React-компонентах** (при использовании React): Используйте комментарии для разделения секций (State, Effects, Handlers, Render, Utils)
-19. **Отсутствие useCallback/useMemo в React** (при использовании React): Не используются `useCallback` и `useMemo` для обработчиков и тяжёлых вычислений там, где это даёт пользу
-20. **Избыточные фигурные скобки в лямбдах**: Пишите лямбды без фигурных скобок и `return`, если это одно выражение
-21. **Комментарии без разделения пустыми строками**: Секционные комментарии должны быть отделены пустыми строками с обеих сторон (кроме начала блока)
-22. **Тесты не в `node:test`** (Node.js-проекты): Используйте `node:test` и `node:assert`
-23. **Моки через глобальную подмену**: Передавайте моки через параметры (dependency injection)
-24. **Заголовки PR не на русском**: Заголовки PR пишутся на русском
+1. **Non-English text** in JSDoc, comments, errors, tests, or docs
+2. **Missing JSDoc** on exported API
+3. **Wrong JSDoc shape** — single-line `/** Text. */`; multi-line with `*` on each line
+4. **Section comments not in English** — use State, Effects, Handlers, Render, Utils
+5. **Deep relative imports** (`../../`) — flatten module layout
+6. **Constants in UPPER_CASE or PascalCase** — use camelCase
+7. **Private fields without `_` prefix**
+8. **`null` instead of `undefined`** — except third-party interop
+9. **Mutable object parameters** without `Readonly` / `DeepReadonly`
+10. **Optional properties** without `| undefined` when required by package conventions
+11. **`if-else` chains** with three or more branches — use `switch`
+12. **Inconsistent formatting** across consecutive `if` statements
+13. **Trailing exports** — use inline `export`
+14. **Arrow functions** with redundant `{ return ... }` for single expressions
+15. **Section comments** without surrounding blank lines (except at block start)
+16. **Tests not using `node:test`** / `node:assert`
+17. **Global mocks** instead of injected dependencies
+18. **Wrong file naming** — see [File names](#file-names)
 
-### Автоматическая проверка
+### Automatic formatting
 
-При использовании Biome большинство правил форматирования применяются автоматически при запуске `pnpm run lint:fix` (или аналога в проекте).
+Biome applies most formatting rules when you run `pnpm run lint:fix` or `pnpm run format`.
 
 ---
 
-> 💡 **Совет**: При сомнениях в стиле обращайтесь к существующему коду в проекте или к этому руководству. Последовательность важнее идеальности.
+> **Tip:** When unsure, match existing code in the package and this guide. Consistency beats theoretical perfection. For contribution workflow, see `documents/CONTRIBUTING.md` (when available).

@@ -5,30 +5,30 @@ import { canAccess, ensureDirectoryExists, readJsonFile, writeJsonFile } from "@
 import type { FullyUndefinable } from "@cutticat/types"
 import type { Storage } from "./Storage.js"
 
-/** Опции для создания FileStorage. */
+/** Options for creating FileStorage. */
 export type FileStorageOptions<T = unknown> = {
-  /** Корневая директория для хранения файлов (создаётся при необходимости) */
+  /** Root directory for storing files (created if needed) */
   rootDir: string
 } & FullyUndefinable<{
-  /** Опциональная Zod-схема для валидации при чтении */
+  /** Optional Zod schema for validation on read */
   schema: z.ZodSchema<T>
-  /** Если true, при ошибке парсинга/валидации выбрасывать ошибку вместо возврата undefined */
+  /** When true, throw on parse/validation errors instead of returning undefined */
   throwOnParseError: boolean
-  /** Если true, при ошибке чтения файла выбрасывать ошибку вместо возврата undefined */
+  /** When true, throw on file read errors instead of returning undefined */
   throwOnReadError: boolean
-  /** Функция для получения текущего времени (по умолчанию Date.now) */
+  /** Function to get the current time (default Date.now) */
   now: () => number
-  /** Функция для преобразования ключа в путь к файлу */
+  /** Function to map a key to a file path */
   keyToPath: (key: string) => string
 }>
 
 /**
- * Хранилище на основе файловой системы.
- * Сохраняет каждое значение в отдельный JSON-файл. Ключи кодируются в base64url для безопасности имён файлов.
- * TTL реализован через поле expiresAt; при чтении истёкшие записи удаляются.
- * Работает только в Node.js.
+ * File system-based storage.
+ * Stores each value in a separate JSON file. Keys are encoded as base64url for safe file names.
+ * TTL is implemented via the expiresAt field; expired entries are removed on read.
+ * Node.js only.
  *
- * @template T - Тип хранимых значений (по умолчанию unknown)
+ * @template T - Type of stored values (default unknown)
  *
  * @example
  * ```typescript
@@ -51,9 +51,9 @@ export class FileStorage<T = unknown> implements Storage<T> {
   // Constructor
 
   /**
-   * Создаёт экземпляр FileStorage.
+   * Creates a FileStorage instance.
    *
-   * @param options - Опции с путём к корневой директории
+   * @param options - Options with the root directory path
    */
   constructor({
     rootDir,
@@ -76,7 +76,7 @@ export class FileStorage<T = unknown> implements Storage<T> {
 
   // Methods
 
-  /** Сохраняет значение по ключу с опциональным TTL (в миллисекундах). */
+  /** Stores a value by key with optional TTL (in milliseconds). */
   async set(key: string, value: T, ttl?: number): Promise<void> {
     const expiresAt =
       ttl != null && ttl !== Number.POSITIVE_INFINITY ? this._now() + ttl : undefined
@@ -88,7 +88,7 @@ export class FileStorage<T = unknown> implements Storage<T> {
     await writeJsonFile(filePath, entry)
   }
 
-  /** Получает значение по ключу. */
+  /** Gets a value by key. */
   async get(key: string): Promise<T | undefined> {
     const filePath = this._keyToPath(key)
 
@@ -115,13 +115,13 @@ export class FileStorage<T = unknown> implements Storage<T> {
     }
   }
 
-  /** Удаляет значение по ключу. */
+  /** Deletes a value by key. */
   async delete(key: string): Promise<void> {
     const filePath = this._keyToPath(key)
     await rm(filePath, { force: true })
   }
 
-  /** Очищает все файлы в корневой директории хранилища. */
+  /** Clears all files in the storage root directory. */
   async clear(): Promise<void> {
     await rm(this._rootDir, { recursive: true, force: true })
   }

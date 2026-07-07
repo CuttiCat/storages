@@ -5,7 +5,7 @@ import { z } from "zod"
 import { withTempDir, writeJsonFile } from "@cutticat/fs-extras"
 import { FileStorage } from "@/FileStorage.js"
 
-/** Простой keyToPath для тестов: ключ → dir/key.json */
+/** Simple keyToPath for tests: key → dir/key.json */
 function testKeyToPath(dir: string) {
   return (key: string) => join(dir, `${key}.json`)
 }

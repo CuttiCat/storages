@@ -1,10 +1,10 @@
 import type { Storage } from "./Storage.js"
 
 /**
- * Пустое хранилище: ничего не сохраняет, всегда возвращает undefined.
- * Полезно для тестов и моков, когда нужно подставить Storage без реального бэкенда.
+ * Empty storage: stores nothing, always returns undefined.
+ * Useful for tests and mocks when a Storage is needed without a real backend.
  *
- * @template T - Тип хранимых значений (игнорируется)
+ * @template T - Type of stored values (ignored)
  *
  * @example
  * ```typescript
@@ -14,17 +14,17 @@ import type { Storage } from "./Storage.js"
  * ```
  */
 export class NullStorage<T = unknown> implements Storage<T> {
-  /** Ничего не делает. */
+  /** No-op. */
   async set(_key: string, _value: T, _ttl?: number): Promise<void> {}
 
-  /** Всегда возвращает undefined. */
+  /** Always returns undefined. */
   async get(_key: string): Promise<T | undefined> {
     return undefined
   }
 
-  /** Ничего не делает. */
+  /** No-op. */
   async delete(_key: string): Promise<void> {}
 
-  /** Ничего не делает. */
+  /** No-op. */
   async clear(): Promise<void> {}
 }

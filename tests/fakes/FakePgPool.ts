@@ -53,7 +53,7 @@ export class FakePgPool {
     return { rows: [], rowCount: 0, command: "", oid: 0, fields: [] }
   }
 
-  /** Внедряет строку напрямую (для тестов с невалидными данными). */
+  /** Injects a row directly (for tests with invalid data). */
   injectRow(key: string, value: unknown, expiresAt: Date | null = null): void {
     this._data.set(key, { key, value, expires_at: expiresAt })
   }

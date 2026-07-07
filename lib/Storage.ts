@@ -1,35 +1,35 @@
 /**
- * Интерфейс key-value хранилища с поддержкой TTL.
+ * Key-value storage interface with TTL support.
  *
- * @template T - Тип хранимых значений (по умолчанию unknown)
+ * @template T - Type of stored values (default unknown)
  */
 export type Storage<T = unknown> = {
   /**
-   * Сохраняет значение по ключу с опциональным временем жизни.
+   * Stores a value by key with optional time-to-live.
    *
-   * @param key - Ключ для сохранения
-   * @param value - Значение для сохранения
-   * @param ttl - Время жизни в миллисекундах. Если не указано, значение хранится бессрочно
+   * @param key - Key to store under
+   * @param value - Value to store
+   * @param ttl - Time-to-live in milliseconds. When omitted, the value is stored indefinitely
    */
   set(key: string, value: T, ttl?: number): Promise<void>
 
   /**
-   * Получает значение по ключу.
+   * Gets a value by key.
    *
-   * @param key - Ключ для получения значения
-   * @returns Значение или undefined, если ключ не найден или истёк TTL
+   * @param key - Key to retrieve
+   * @returns The value or undefined if the key is missing or TTL has expired
    */
   get(key: string): Promise<T | undefined>
 
   /**
-   * Удаляет значение по ключу.
+   * Deletes a value by key.
    *
-   * @param key - Ключ для удаления
+   * @param key - Key to delete
    */
   delete(key: string): Promise<void>
 
   /**
-   * Очищает всё хранилище.
+   * Clears the entire storage.
    */
   clear(): Promise<void>
 }

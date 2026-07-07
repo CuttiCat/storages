@@ -1,25 +1,25 @@
-# Скрипты @cutticat/storages
+# @cutticat/storages Scripts
 
-> Документация по скриптам [`package.json`](../package.json) библиотеки storages
+> Documentation for [`package.json`](../package.json) scripts in the storages library
 
-## Содержание
+## Contents
 
-- [Обзор](#обзор)
-- [Требования](#требования)
-- [Сборка](#сборка)
-- [Тестирование](#тестирование)
-- [Линтинг и форматирование](#линтинг-и-форматирование)
+- [Overview](#overview)
+- [Requirements](#requirements)
+- [Build](#build)
+- [Testing](#testing)
+- [Linting and formatting](#linting-and-formatting)
 
-## Обзор
+## Overview
 
-Скрипты предназначены для разработки, сборки и проверки качества кода библиотеки storages.
+Scripts for developing, building, and checking code quality in the storages library.
 
-## Требования
+## Requirements
 
 - **Node.js**: >= 22.0.0
 - **pnpm**: >= 10.17.0
 
-## Сборка
+## Build
 
 ### `build`
 
@@ -27,9 +27,9 @@
 pnpm run build
 ```
 
-**Описание**: Проверяет типы TypeScript и собирает библиотеку через tsdown
-**Команда**: `tsc --noEmit -p ./tsconfig.build.json && tsdown`
-**Результат**: Файлы в `dist/neutral/` и `dist/node/` (index.js, index.d.ts, source maps)
+**Description**: Type-checks TypeScript and builds the library via tsdown
+**Command**: `tsc --noEmit -p ./tsconfig.build.json && tsdown`
+**Output**: Files in `dist/` (index.js, index.d.ts, source maps)
 
 ### `clean`
 
@@ -37,10 +37,10 @@ pnpm run build
 pnpm run clean
 ```
 
-**Описание**: Удаляет артефакты сборки
-**Команда**: `rimraf ./dist`
+**Description**: Removes build artifacts
+**Command**: `rimraf ./dist`
 
-## Тестирование
+## Testing
 
 ### `test`
 
@@ -48,8 +48,8 @@ pnpm run clean
 pnpm run test
 ```
 
-**Описание**: Запускает тесты
-**Команда**: `tsx --test "./tests/**/*.test.ts"`
+**Description**: Runs tests
+**Command**: `tsx --test "./tests/**/*.test.ts"`
 
 ### `test:watch`
 
@@ -57,8 +57,8 @@ pnpm run test
 pnpm run test:watch
 ```
 
-**Описание**: Запускает тесты в режиме наблюдения (перезапуск при изменении файлов)
-**Команда**: `tsx --test --watch`
+**Description**: Runs tests in watch mode (re-runs on file changes)
+**Command**: `tsx --test --watch`
 
 ### `test:coverage`
 
@@ -66,12 +66,12 @@ pnpm run test:watch
 pnpm run test:coverage
 ```
 
-**Описание**: Запускает тесты с отчётом о покрытии
-**Команда**: `tsx --test --experimental-test-coverage`
+**Description**: Runs tests with coverage report
+**Command**: `tsx --test --experimental-test-coverage`
 
-## Линтинг и форматирование
+## Linting and formatting
 
-Используется [Biome](https://biomejs.dev/) для проверки стиля и форматирования.
+Uses [Biome](https://biomejs.dev/) for style checks and formatting.
 
 ### `lint`
 
@@ -79,8 +79,8 @@ pnpm run test:coverage
 pnpm run lint
 ```
 
-**Описание**: Проверяет код на соответствие правилам и выявляет проблемы
-**Команда**: `biome check .`
+**Description**: Checks code against rules and reports issues
+**Command**: `biome check .`
 
 ### `lint:fix`
 
@@ -88,8 +88,8 @@ pnpm run lint
 pnpm run lint:fix
 ```
 
-**Описание**: Автоматически исправляет безопасные проблемы
-**Команда**: `biome check --write .`
+**Description**: Automatically fixes safe issues
+**Command**: `biome check --write .`
 
 ### `lint:fix:unsafe`
 
@@ -97,9 +97,9 @@ pnpm run lint:fix
 pnpm run lint:fix:unsafe
 ```
 
-**Описание**: Агрессивное автоисправление (включая потенциально небезопасные изменения)
-**Команда**: `biome check --write --unsafe .`
-**Внимание**: Может внести нежелательные изменения
+**Description**: Aggressive auto-fix (including potentially unsafe changes)
+**Command**: `biome check --write --unsafe .`
+**Warning**: May introduce unwanted changes
 
 ### `format`
 
@@ -107,8 +107,8 @@ pnpm run lint:fix:unsafe
 pnpm run format
 ```
 
-**Описание**: Форматирует файлы согласно настройкам проекта
-**Команда**: `biome format --write .`
+**Description**: Formats files according to project settings
+**Command**: `biome format --write .`
 
 ### `format:check`
 
@@ -116,6 +116,6 @@ pnpm run format
 pnpm run format:check
 ```
 
-**Описание**: Проверяет форматирование без внесения изменений
-**Команда**: `biome format .`
-**Использование**: В CI/CD для проверки без автоисправления
+**Description**: Checks formatting without making changes
+**Command**: `biome format .`
+**Usage**: In CI/CD for verification without auto-fix

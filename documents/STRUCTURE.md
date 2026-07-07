@@ -1,36 +1,42 @@
-# Структура @cutticat/storages
+# @cutticat/storages Structure
 
-> Организация файлов и директорий библиотеки storages CuttiCat
+> File and directory organization of the CuttiCat storages library
 
-## Содержание
+## Contents
 
-- [Обзор](#обзор)
-- [Корневая директория](#корневая-директория)
-- [Конфигурация](#конфигурация)
+- [Overview](#overview)
+- [Root directory](#root-directory)
+- [Configuration](#configuration)
 
-## Обзор
+## Overview
 
-`@cutticat/storages` — standalone-библиотека для работы с хранилищами (key-value) с поддержкой TTL. Предоставляет интерфейс `Storage`, реализации `NullStorage`, `InMemoryStorage`, `FileStorage`, `RedisStorage`, `PgStorage`. Собирается в два ESM-модуля: neutral (Storage, NullStorage, InMemoryStorage) и node (+ FileStorage, RedisStorage, PgStorage). Исходники в `lib/`, тесты в `tests/`, артефакты — в `dist/`.
+`@cutticat/storages` is a library for detecting contact type (email/phone), normalization, and formatting. Built as an ESM module via tsdown. Source in `lib/`, tests in `tests/`, artifacts in `dist/`.
 
-## Корневая директория
+## Root directory
 
 ```txt
 storages/
-├── lib/          # Исходный код библиотеки
-├── tests/        # Тесты
-├── documents/    # Документация (SCRIPTS.md, STYLE_GUIDE.md, STRUCTURE.md)
-├── dist/         # Артефакты сборки (генерируется)
+├── lib/                     # Library source code
+├── tests/                   # Tests
+├── documents/               # Documentation (SCRIPTS.md, STYLE_GUIDE.md, STRUCTURE.md)
+├── dist/                    # Build artifacts (generated)
 ├── package.json
-├── tsconfig.json
-├── tsconfig.build.json
-├── tsdown.config.ts
-├── biome.json
+├── tsconfig.json            # TypeScript configuration
+├── tsconfig.build.json      # Build configuration
+├── tsdown.config.ts         # tsdown configuration
+├── biome.json               # Biome linter and formatter
+├── gitflic-ci.yaml
+├── .editorconfig
+├── .gitignore
+├── .cursorignore
+├── .gitattributes
+├── LICENSE.txt
 └── README.md
 ```
 
-## Конфигурация
+## Configuration
 
-- **tsconfig.json** — конфигурация TypeScript (включает `lib/` и `tests/`)
-- **tsconfig.build.json** — расширяет tsconfig, только `lib/` для сборки
-- **tsdown.config.ts** — сборка: `lib/index.ts` → `dist/neutral/`, `lib/index.node.ts` → `dist/node/` (ESM + d.ts)
-- **biome.json** — форматирование и линтинг
+- **tsconfig.json** — TypeScript configuration (includes `lib/` and `tests/`)
+- **tsconfig.build.json** — extends tsconfig, `lib/` only for builds
+- **tsdown.config.ts** — builds from `lib/index.ts` to `dist/`, ESM + d.ts
+- **biome.json** — formatting and linting
