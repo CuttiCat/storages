@@ -3,13 +3,14 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "CuttiCat storages with TTL library",
   "author": "Maksim Victorovich Fomin",
   "repository": {
     "type": "git",
-    "url": "git+https://gitflic.ru/project/cutticat-npm/storages.git"
+    "url": "https://gitflic.ru/project/cutticat-npm/storages"
   },
+  "homepage": "https://cutticat.com",
   "keywords": [
     "storage",
     "key-value",
