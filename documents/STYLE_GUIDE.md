@@ -1,6 +1,6 @@
 # CuttiCat Open Source Style Guide
 
-> Code style for **`@cutticat/*` npm packages** — public TypeScript libraries maintained on [GitFlic](https://gitflic.ru/project/cutticat-npm) and published to [npmjs.com](https://www.npmjs.com/org/cutticat).
+> Code style for **`@cutticat/*` npm packages** — public TypeScript libraries maintained on [GitFlic](https://gitflic.ru/team/cutticat-npm) and published to [npmjs.com](https://www.npmjs.com/org/cutticat).
 
 This guide applies to every package in the `cutticat-npm` organization. Copy it into each repository’s `documents/` folder when onboarding a new package.
 
