@@ -73,7 +73,8 @@ const user = await storage.get("user:1")
 ## Entry points
 
 - **`@cutticat/storages`** — neutral: Storage, InMemoryStorage, NullStorage.
-- **`@cutticat/storages/node`** — node: same + FileStorage, RedisStorage, PgStorage (require `redis` / `pg`).
+- **`@cutticat/storages/node`** — node: same + FileStorage, RedisStorage, PgStorage (require `redis`
+  / `pg`).
 
 ## API
 
@@ -94,7 +95,8 @@ In-memory storage. Stores values as-is (no JSON). Suitable for any type.
 
 ### `FileStorage<T>`
 
-File system storage (Node.js). Stores each value in a separate JSON file. Uses `@cutticat/fs-extras`.
+File system storage (Node.js). Stores each value in a separate JSON file. Uses
+`@cutticat/fs-extras`.
 
 **Options:**
 
@@ -118,7 +120,8 @@ Redis storage. Serializes to JSON on write, deserializes on read.
 
 ### `PgStorage<T>`
 
-PostgreSQL storage. Serializes to JSON on write, deserializes on read. Creates the table on first access.
+PostgreSQL storage. Serializes to JSON on write, deserializes on read. Creates the table on first
+access.
 
 **Options:**
 
