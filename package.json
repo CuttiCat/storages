@@ -3,7 +3,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "CuttiCat storages with TTL library",
   "author": "Maksim Victorovich Fomin",
   "repository": {
@@ -35,7 +35,9 @@
     "build": "tsc --noEmit -p ./tsconfig.build.json && tsdown",
     "test": "tsx --test \"./tests/**/*.test.ts\"",
     "test:watch": "tsx --test --watch \"./tests/**/*.test.ts\"",
-    "test:coverage": "tsx --test --experimental-test-coverage \"./tests/**/*.test.ts\""
+    "test:coverage": "tsx --test --experimental-test-coverage \"./tests/**/*.test.ts\"",
+    "prepack": "md-url-map pack",
+    "postpack": "git checkout -- README.md"
   },
   "dependencies": {
     "@cutticat/fs-extras": "^2.0.2",
@@ -44,6 +46,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.16",
+    "@cutticat/md-url-map": "^1.0.0",
     "@types/node": "^25.9.1",
     "@types/pg": "^8.20.0",
     "pg": "^8.21.0",
