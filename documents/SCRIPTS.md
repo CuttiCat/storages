@@ -17,7 +17,7 @@ Scripts for developing, building, and checking code quality in the storages libr
 
 ## Requirements
 
-- **Node.js**: >= 22.0.0
+- **Node.js**: >= 22.18.0
 - **pnpm**: >= 10.17.0
 
 ## Build
