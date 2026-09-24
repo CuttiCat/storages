@@ -1,4 +1,5 @@
 import assert from "node:assert"
+import { access } from "node:fs/promises"
 import { join } from "node:path"
 import { test } from "node:test"
 import { z } from "zod"
@@ -118,5 +119,17 @@ test("FileJsonStorage throws on invalid data when throwOnParseError is true", as
     const filePath = keyToPath("key")
     await writeJsonFile(filePath, { value: { id: "not-a-number" }, expiresAt: undefined })
     await assert.rejects(() => storage.get("key"), z.ZodError)
+  })
+})
+
+test("FileJsonStorage removes a broken envelope on read", async () => {
+  await withTempDir(async dir => {
+    const keyToPath = testKeyToPath(dir)
+    const storage = new FileJsonStorage({ rootDir: dir, keyToPath })
+    const filePath = keyToPath("bad")
+
+    await writeJsonFile(filePath, { nope: true })
+    assert.strictEqual(await storage.get("bad"), undefined)
+    await assert.rejects(() => access(filePath))
   })
 })

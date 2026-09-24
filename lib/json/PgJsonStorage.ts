@@ -1,7 +1,7 @@
 import type { Pool } from "pg"
 import type { FullyUndefinable } from "@cutticat/types"
+import { isUsableTtl } from "./utils/ttl.js"
 import { SchemaJsonStorage, type SchemaJsonStorageOptions } from "./SchemaJsonStorage.js"
-import { isUsableTtl } from "./utils.js"
 
 /** Options for creating PgJsonStorage. */
 export type PgJsonStorageOptions<T = unknown> = {
@@ -19,6 +19,7 @@ export type PgJsonStorageOptions<T = unknown> = {
  * PostgreSQL-based storage.
  * Uses a table with key, value (jsonb), and expires_at columns.
  * Writes JSON and reads the value node-pg already decoded from jsonb.
+ * Expiry accepts a `Date`, a finite timestamp in milliseconds, or a date string.
  * Optionally validates via a Zod schema.
  * Requires the `pg` peer dependency.
  *
@@ -113,8 +114,8 @@ export class PgJsonStorage<T = unknown> extends SchemaJsonStorage<T> {
     const row = result.rows[0]
     if (row == null) return undefined
 
-    const expiresAt = row.expires_at
-    if (expiresAt instanceof Date && this._now() >= expiresAt.getTime()) {
+    const expiresAt = expiryMs(row.expires_at)
+    if (expiresAt != null && this._now() >= expiresAt) {
       await this.delete(key)
       return undefined
     }
@@ -138,4 +139,21 @@ export class PgJsonStorage<T = unknown> extends SchemaJsonStorage<T> {
 
     this._initialized = true
   }
+}
+
+/**
+ * Reads an expiry timestamp from a pg cell.
+ *
+ * @param value - `Date`, epoch milliseconds, or a date string.
+ * @returns Epoch milliseconds, or `undefined` when the cell has no expiry.
+ */
+function expiryMs(value: unknown): number | undefined {
+  if (value instanceof Date) return value.getTime()
+  if (typeof value === "number" && Number.isFinite(value)) return value
+  if (typeof value === "string") {
+    const parsed = Date.parse(value)
+    if (Number.isFinite(parsed)) return parsed
+  }
+
+  return undefined
 }

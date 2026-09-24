@@ -2,7 +2,7 @@ import assert from "node:assert"
 import { test } from "node:test"
 import { z } from "zod"
 import { RedisJsonStorage } from "@/json/RedisJsonStorage.js"
-import { createFakeRedisClient } from "../fakes/FakeRedisClient.js"
+import { createFakeRedisClient } from "../fakes/redis-client.js"
 
 test("RedisJsonStorage stores and retrieves value", async () => {
   const client = createFakeRedisClient()
@@ -83,10 +83,10 @@ test("RedisJsonStorage sets TTL when specified", async () => {
     prefix: "test:storage:",
   })
 
-  await storage.set("key1", "value1", 1500)
+  await storage.set("key1", "value1", 200)
   assert.strictEqual(await storage.get("key1"), "value1")
 
-  await new Promise(resolve => setTimeout(resolve, 1100))
+  await new Promise(resolve => setTimeout(resolve, 300))
   assert.strictEqual(await storage.get("key1"), undefined)
   await client.quit()
 })
@@ -178,5 +178,19 @@ test("RedisJsonStorage throws on invalid data when throwOnParseError is true", a
   await client.set("test:storage:bad", JSON.stringify({ id: "not-a-number" }))
   await assert.rejects(() => storage.get("bad"), z.ZodError)
   await client.del("test:storage:bad")
+  await client.quit()
+})
+
+test("RedisJsonStorage defaults to an empty prefix", async () => {
+  const client = createFakeRedisClient()
+  const storage = new RedisJsonStorage({ client })
+
+  await storage.set("key1", "value1")
+  await client.set("other", "keep")
+  assert.strictEqual(await storage.get("key1"), "value1")
+
+  await storage.clear()
+  assert.strictEqual(await storage.get("key1"), undefined)
+  assert.strictEqual(await client.get("other"), null)
   await client.quit()
 })

@@ -16,8 +16,8 @@
     "moduleResolution": "nodenext",
     "target": "esnext",
 
-    // For nodejs:
-    "lib": ["esnext"],
+    // Node sources plus the browser Storage type used by WebJsonStorage.
+    "lib": ["esnext", "dom"],
     "types": ["node"],
 
     // Stricter Typechecking Options

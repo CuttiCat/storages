@@ -1,13 +1,12 @@
 import assert from "node:assert"
 import { test } from "node:test"
-import type { Pool } from "pg"
 import { z } from "zod"
 import { PgJsonStorage } from "@/json/PgJsonStorage.js"
-import { createFakePgPool } from "../fakes/FakePgPool.js"
+import { createFakePgPool } from "../fakes/pg-pool.js"
 
 test("PgJsonStorage stores and retrieves value", async () => {
   const pool = createFakePgPool()
-  const storage = new PgJsonStorage({ pool: pool as unknown as Pool, tableName: "test_storage" })
+  const storage = new PgJsonStorage({ pool, tableName: "test_storage" })
 
   await storage.set("key1", "value1")
   assert.strictEqual(await storage.get("key1"), "value1")
@@ -15,14 +14,14 @@ test("PgJsonStorage stores and retrieves value", async () => {
 
 test("PgJsonStorage returns undefined for non-existent key", async () => {
   const pool = createFakePgPool()
-  const storage = new PgJsonStorage({ pool: pool as unknown as Pool })
+  const storage = new PgJsonStorage({ pool })
 
   assert.strictEqual(await storage.get("missing"), undefined)
 })
 
 test("PgJsonStorage deletes value", async () => {
   const pool = createFakePgPool()
-  const storage = new PgJsonStorage({ pool: pool as unknown as Pool })
+  const storage = new PgJsonStorage({ pool })
 
   await storage.set("key1", "value1")
   await storage.delete("key1")
@@ -31,7 +30,7 @@ test("PgJsonStorage deletes value", async () => {
 
 test("PgJsonStorage clears all values", async () => {
   const pool = createFakePgPool()
-  const storage = new PgJsonStorage({ pool: pool as unknown as Pool })
+  const storage = new PgJsonStorage({ pool })
 
   await storage.set("key1", "value1")
   await storage.set("key2", "value2")
@@ -42,7 +41,7 @@ test("PgJsonStorage clears all values", async () => {
 
 test("PgJsonStorage stores and retrieves objects", async () => {
   const pool = createFakePgPool()
-  const storage = new PgJsonStorage({ pool: pool as unknown as Pool })
+  const storage = new PgJsonStorage({ pool })
 
   const obj = { id: 1, name: "John" }
   await storage.set("user:1", obj)
@@ -52,7 +51,7 @@ test("PgJsonStorage stores and retrieves objects", async () => {
 test("PgJsonStorage returns undefined after TTL expires", async () => {
   const pool = createFakePgPool()
   let now = 1000
-  const storage = new PgJsonStorage({ pool: pool as unknown as Pool, now: () => now })
+  const storage = new PgJsonStorage({ pool, now: () => now })
 
   await storage.set("key1", "value1", 100)
   assert.strictEqual(await storage.get("key1"), "value1")
@@ -63,7 +62,7 @@ test("PgJsonStorage returns undefined after TTL expires", async () => {
 test("PgJsonStorage with schema returns typed value for valid data", async () => {
   const pool = createFakePgPool()
   const schema = z.object({ id: z.number(), name: z.string() })
-  const storage = new PgJsonStorage({ pool: pool as unknown as Pool, schema })
+  const storage = new PgJsonStorage({ pool, schema })
 
   await storage.set("user:1", { id: 1, name: "John" })
   const user = await storage.get("user:1")
@@ -73,7 +72,7 @@ test("PgJsonStorage with schema returns typed value for valid data", async () =>
 
 test("PgJsonStorage overwrites existing value", async () => {
   const pool = createFakePgPool()
-  const storage = new PgJsonStorage({ pool: pool as unknown as Pool })
+  const storage = new PgJsonStorage({ pool })
 
   await storage.set("key1", "value1")
   await storage.set("key1", "value2")
@@ -83,7 +82,7 @@ test("PgJsonStorage overwrites existing value", async () => {
 test("PgJsonStorage with schema returns undefined for invalid data", async () => {
   const pool = createFakePgPool()
   const schema = z.object({ id: z.number(), name: z.string() })
-  const storage = new PgJsonStorage({ pool: pool as unknown as Pool, schema })
+  const storage = new PgJsonStorage({ pool, schema })
 
   pool.injectRow("bad", { invalid: "data" })
   const result = await storage.get("bad")
@@ -94,11 +93,19 @@ test("PgJsonStorage throws on invalid data when throwOnParseError is true", asyn
   const pool = createFakePgPool()
   const schema = z.object({ id: z.number() })
   const storage = new PgJsonStorage({
-    pool: pool as unknown as Pool,
+    pool,
     schema,
     throwOnParseError: true,
   })
 
   pool.injectRow("bad", { id: "not-a-number" })
   await assert.rejects(() => storage.get("bad"), z.ZodError)
+})
+
+test("PgJsonStorage treats a date string expiry as expired", async () => {
+  const pool = createFakePgPool()
+  const storage = new PgJsonStorage({ pool })
+
+  pool.injectRow("old", "value", "1970-01-01T00:00:00.000Z")
+  assert.strictEqual(await storage.get("old"), undefined)
 })

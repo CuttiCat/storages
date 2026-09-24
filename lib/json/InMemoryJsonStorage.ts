@@ -1,5 +1,5 @@
+import { isUsableTtl } from "./utils/ttl.js"
 import { SchemaJsonStorage, type SchemaJsonStorageOptions } from "./SchemaJsonStorage.js"
-import { isUsableTtl } from "./utils.js"
 
 /** Options of {@link InMemoryJsonStorage}. */
 export type InMemoryJsonStorageOptions<T = unknown> = Omit<
@@ -10,6 +10,8 @@ export type InMemoryJsonStorageOptions<T = unknown> = Omit<
 /**
  * In-memory storage with TTL support.
  * Uses a Map for data and setTimeout for automatic removal when TTL expires.
+ * `get` does not check the deadline itself. The runtime clamps a delay above 2^31−1 ms,
+ * about 24.8 days, so a longer TTL can expire immediately.
  * Values are stored as-is. An optional Zod schema runs on read.
  * Works in both the browser and Node.js.
  *

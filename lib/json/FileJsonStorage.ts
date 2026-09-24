@@ -1,10 +1,11 @@
 import { rm } from "node:fs/promises"
 import { join, resolve } from "node:path"
-import { z, ZodError } from "zod"
+import { ZodError } from "zod"
 import { canAccess, ensureDirectoryExists, readJsonFile, writeJsonFile } from "@cutticat/fs-extras"
 import type { FullyUndefinable } from "@cutticat/types"
+import { JsonStorageEntrySchema, type JsonStorageEntry } from "./utils/schemas.js"
+import { isUsableTtl } from "./utils/ttl.js"
 import { SchemaJsonStorage, type SchemaJsonStorageOptions } from "./SchemaJsonStorage.js"
-import { isUsableTtl } from "./utils.js"
 
 /** Options for creating FileJsonStorage. */
 export type FileJsonStorageOptions<T = unknown> = {
@@ -20,16 +21,11 @@ export type FileJsonStorageOptions<T = unknown> = {
 }> &
   Omit<SchemaJsonStorageOptions<T>, "prepareRaw">
 
-/** Envelope written beside each value. The base schema checks `value`. */
-const entrySchema = z.object({
-  value: z.unknown(),
-  expiresAt: z.number().optional(),
-})
-
 /**
  * File system-based storage.
  * Stores each value in its own JSON file. The default file name is the key encoded as base64url.
- * Each file is an envelope `{ value, expiresAt }`. Expiry is removed on read.
+ * Each file is an envelope `{ value, expiresAt }`. Expiry and a broken envelope are removed on read.
+ * `clear` deletes `rootDir`.
  * Node.js only.
  *
  * @template T - Type of stored values (default `unknown`).
@@ -84,7 +80,7 @@ export class FileJsonStorage<T = unknown> extends SchemaJsonStorage<T> {
   /** @inheritdoc */
   async set(key: string, value: T, ttl?: number): Promise<void> {
     const expiresAt = isUsableTtl(ttl) ? this._now() + ttl : undefined
-    const entry = expiresAt != null ? { value, expiresAt } : { value }
+    const entry = (expiresAt != null ? { value, expiresAt } : { value }) satisfies JsonStorageEntry
     const filePath = this._keyToPath(key)
 
     await ensureDirectoryExists(this._rootDir)
@@ -96,7 +92,10 @@ export class FileJsonStorage<T = unknown> extends SchemaJsonStorage<T> {
     await rm(this._keyToPath(key), { force: true })
   }
 
-  /** @inheritdoc */
+  /**
+   * Deletes the root directory and everything inside it.
+   * A custom `keyToPath` that writes outside `rootDir` is left in place.
+   */
   async clear(): Promise<void> {
     await rm(this._rootDir, { recursive: true, force: true })
   }
@@ -109,7 +108,7 @@ export class FileJsonStorage<T = unknown> extends SchemaJsonStorage<T> {
     if (!(await canAccess(filePath))) return undefined
 
     try {
-      const entry = entrySchema.parse(await readJsonFile(filePath))
+      const entry = JsonStorageEntrySchema.parse(await readJsonFile(filePath))
 
       if (entry.expiresAt != null && this._now() >= entry.expiresAt) {
         await rm(filePath, { force: true })
@@ -119,6 +118,7 @@ export class FileJsonStorage<T = unknown> extends SchemaJsonStorage<T> {
       return entry.value
     } catch (error) {
       if (error instanceof ZodError || error instanceof SyntaxError) {
+        await rm(filePath, { force: true })
         if (this._throwOnParseError) throw error
         return undefined
       }

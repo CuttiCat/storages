@@ -22,4 +22,11 @@ export default defineConfig([
     platform: "node",
     outDir: "./dist/node",
   },
+  {
+    ...common,
+
+    entry: "./lib/index.browser.ts",
+    platform: "neutral",
+    outDir: "./dist/browser",
+  },
 ])

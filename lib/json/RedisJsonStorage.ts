@@ -1,20 +1,27 @@
 import type { RedisClientType } from "redis"
+import type { FullyUndefinable } from "@cutticat/types"
+import { isUsableTtl } from "./utils/ttl.js"
 import { SchemaJsonStorage, type SchemaJsonStorageOptions } from "./SchemaJsonStorage.js"
-import { isUsableTtl } from "./utils.js"
 
 /** Options for creating RedisJsonStorage. */
 export type RedisJsonStorageOptions<T = unknown> = {
   /** Redis client (`createClient` from the `redis` package). */
   client: RedisClientType
-  /** Prefix for all keys, for example `app:cache:`. */
+} & FullyUndefinable<{
+  /**
+   * Prefix prepended to every key, for example `app:cache:`.
+   * Defaults to `""`, so `clear` matches every key.
+   */
   prefix: string
-} & Omit<SchemaJsonStorageOptions<T>, "prepareRaw">
+}> &
+  Omit<SchemaJsonStorageOptions<T>, "prepareRaw">
 
 /**
  * Redis-based storage with TTL support.
  * Serializes values to JSON on write and deserializes on read.
  * Optionally validates via a Zod schema.
- * Uses a prefix for all keys and TTL via SETEX.
+ * Uses a prefix for all keys. TTL is `SET` with `expiration` type `PX` (milliseconds).
+ * `clear` runs `KEYS` for that prefix. The default prefix is empty, so `clear` matches every key.
  * Requires the `redis` peer dependency.
  *
  * @template T - Type of stored values (default `unknown`).
@@ -45,7 +52,7 @@ export class RedisJsonStorage<T = unknown> extends SchemaJsonStorage<T> {
    *
    * @param options - Redis client, key prefix, and optional schema checked on read.
    */
-  constructor({ client, prefix, ...schemaOptions }: Readonly<RedisJsonStorageOptions<T>>) {
+  constructor({ client, prefix = "", ...schemaOptions }: Readonly<RedisJsonStorageOptions<T>>) {
     super(schemaOptions)
 
     this._client = client
@@ -60,8 +67,7 @@ export class RedisJsonStorage<T = unknown> extends SchemaJsonStorage<T> {
     const fullKey = this._fullKey(key)
 
     if (isUsableTtl(ttl)) {
-      const ttlSeconds = Math.floor(ttl / 1_000)
-      await this._client.setEx(fullKey, ttlSeconds, stringValue)
+      await this._client.set(fullKey, stringValue, { expiration: { type: "PX", value: ttl } })
     } else {
       await this._client.set(fullKey, stringValue)
     }
@@ -72,7 +78,10 @@ export class RedisJsonStorage<T = unknown> extends SchemaJsonStorage<T> {
     await this._client.del(this._fullKey(key))
   }
 
-  /** Deletes every key that starts with the storage prefix. */
+  /**
+   * Deletes every key that starts with the storage prefix.
+   * Uses `KEYS`, which walks the keyspace.
+   */
   async clear(): Promise<void> {
     const pattern = `${this._prefix}*`
     const keys = await this._client.keys(pattern)
