@@ -3,8 +3,8 @@ import type { QueryResult } from "pg"
 type Row = { key: string; value: unknown; expires_at: Date | null }
 
 /**
- * In-memory fake pg Pool for testing PgStorage without a real PostgreSQL.
- * Implements query() for the SQL patterns used by PgStorage.
+ * In-memory fake pg Pool for testing PgJsonStorage without a real PostgreSQL.
+ * Implements query() for the SQL patterns used by PgJsonStorage.
  */
 export class FakePgPool {
   private readonly _data = new Map<string, Row>()
@@ -59,7 +59,7 @@ export class FakePgPool {
   }
 }
 
-/** Returns FakePgPool for use with PgStorage. Cast to Pool when passing to PgStorage. */
+/** Returns FakePgPool for use with PgJsonStorage. Cast to Pool when passing to PgJsonStorage. */
 export function createFakePgPool(): FakePgPool {
   return new FakePgPool()
 }

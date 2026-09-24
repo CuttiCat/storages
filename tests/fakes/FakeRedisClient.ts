@@ -1,8 +1,8 @@
 import type { RedisClientType } from "redis"
 
 /**
- * In-memory fake Redis client for testing RedisStorage without a real Redis server.
- * Implements the subset of Redis API used by RedisStorage: set, setEx, get, del, keys.
+ * In-memory fake Redis client for testing RedisJsonStorage without a real Redis server.
+ * Implements the subset of Redis API used by RedisJsonStorage: set, setEx, get, del, keys.
  */
 export class FakeRedisClient {
   private readonly _data = new Map<string, string>()
@@ -70,7 +70,7 @@ export class FakeRedisClient {
   }
 }
 
-/** Returns FakeRedisClient cast to RedisClientType for use with RedisStorage. */
+/** Returns FakeRedisClient cast to RedisClientType for use with RedisJsonStorage. */
 export function createFakeRedisClient(): RedisClientType {
   return new FakeRedisClient() as unknown as RedisClientType
 }

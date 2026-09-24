@@ -1,12 +1,12 @@
 import assert from "node:assert"
 import { test } from "node:test"
 import { z } from "zod"
-import { RedisStorage } from "@/RedisStorage.js"
-import { createFakeRedisClient } from "./fakes/FakeRedisClient.js"
+import { RedisJsonStorage } from "@/json/RedisJsonStorage.js"
+import { createFakeRedisClient } from "../fakes/FakeRedisClient.js"
 
-test("RedisStorage stores and retrieves value", async () => {
+test("RedisJsonStorage stores and retrieves value", async () => {
   const client = createFakeRedisClient()
-  const storage = new RedisStorage({
+  const storage = new RedisJsonStorage({
     client,
     prefix: "test:storage:",
   })
@@ -17,9 +17,9 @@ test("RedisStorage stores and retrieves value", async () => {
   await client.quit()
 })
 
-test("RedisStorage returns undefined for non-existent key", async () => {
+test("RedisJsonStorage returns undefined for non-existent key", async () => {
   const client = createFakeRedisClient()
-  const storage = new RedisStorage({
+  const storage = new RedisJsonStorage({
     client,
     prefix: "test:storage:",
   })
@@ -28,9 +28,9 @@ test("RedisStorage returns undefined for non-existent key", async () => {
   await client.quit()
 })
 
-test("RedisStorage deletes value", async () => {
+test("RedisJsonStorage deletes value", async () => {
   const client = createFakeRedisClient()
-  const storage = new RedisStorage({
+  const storage = new RedisJsonStorage({
     client,
     prefix: "test:storage:",
   })
@@ -41,9 +41,9 @@ test("RedisStorage deletes value", async () => {
   await client.quit()
 })
 
-test("RedisStorage clears only keys with prefix", async () => {
+test("RedisJsonStorage clears only keys with prefix", async () => {
   const client = createFakeRedisClient()
-  const storage = new RedisStorage({
+  const storage = new RedisJsonStorage({
     client,
     prefix: "test:storage:clear:",
   })
@@ -63,9 +63,9 @@ test("RedisStorage clears only keys with prefix", async () => {
   await client.quit()
 })
 
-test("RedisStorage stores value without TTL", async () => {
+test("RedisJsonStorage stores value without TTL", async () => {
   const client = createFakeRedisClient()
-  const storage = new RedisStorage({
+  const storage = new RedisJsonStorage({
     client,
     prefix: "test:storage:",
   })
@@ -76,9 +76,9 @@ test("RedisStorage stores value without TTL", async () => {
   await client.quit()
 })
 
-test("RedisStorage sets TTL when specified", async () => {
+test("RedisJsonStorage sets TTL when specified", async () => {
   const client = createFakeRedisClient()
-  const storage = new RedisStorage({
+  const storage = new RedisJsonStorage({
     client,
     prefix: "test:storage:",
   })
@@ -91,9 +91,9 @@ test("RedisStorage sets TTL when specified", async () => {
   await client.quit()
 })
 
-test("RedisStorage handles Infinity TTL", async () => {
+test("RedisJsonStorage handles Infinity TTL", async () => {
   const client = createFakeRedisClient()
-  const storage = new RedisStorage({
+  const storage = new RedisJsonStorage({
     client,
     prefix: "test:storage:",
   })
@@ -104,9 +104,9 @@ test("RedisStorage handles Infinity TTL", async () => {
   await client.quit()
 })
 
-test("RedisStorage overwrites existing value", async () => {
+test("RedisJsonStorage overwrites existing value", async () => {
   const client = createFakeRedisClient()
-  const storage = new RedisStorage({
+  const storage = new RedisJsonStorage({
     client,
     prefix: "test:storage:",
   })
@@ -118,9 +118,9 @@ test("RedisStorage overwrites existing value", async () => {
   await client.quit()
 })
 
-test("RedisStorage stores and retrieves objects as JSON", async () => {
+test("RedisJsonStorage stores and retrieves objects as JSON", async () => {
   const client = createFakeRedisClient()
-  const storage = new RedisStorage({
+  const storage = new RedisJsonStorage({
     client,
     prefix: "test:storage:",
   })
@@ -132,10 +132,10 @@ test("RedisStorage stores and retrieves objects as JSON", async () => {
   await client.quit()
 })
 
-test("RedisStorage with schema returns typed value for valid data", async () => {
+test("RedisJsonStorage with schema returns typed value for valid data", async () => {
   const client = createFakeRedisClient()
   const schema = z.object({ id: z.number(), name: z.string() })
-  const storage = new RedisStorage({
+  const storage = new RedisJsonStorage({
     client,
     prefix: "test:storage:",
     schema,
@@ -149,10 +149,10 @@ test("RedisStorage with schema returns typed value for valid data", async () => 
   await client.quit()
 })
 
-test("RedisStorage validates with schema and returns undefined for invalid data", async () => {
+test("RedisJsonStorage validates with schema and returns undefined for invalid data", async () => {
   const client = createFakeRedisClient()
   const schema = z.object({ id: z.number(), name: z.string() })
-  const storage = new RedisStorage({
+  const storage = new RedisJsonStorage({
     client,
     prefix: "test:storage:",
     schema,
@@ -165,10 +165,10 @@ test("RedisStorage validates with schema and returns undefined for invalid data"
   await client.quit()
 })
 
-test("RedisStorage throws on invalid data when throwOnParseError is true", async () => {
+test("RedisJsonStorage throws on invalid data when throwOnParseError is true", async () => {
   const client = createFakeRedisClient()
   const schema = z.object({ id: z.number() })
-  const storage = new RedisStorage({
+  const storage = new RedisJsonStorage({
     client,
     prefix: "test:storage:",
     schema,
