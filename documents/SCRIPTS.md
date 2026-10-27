@@ -74,7 +74,9 @@ pnpm run postpack
 pnpm run test
 ```
 
-**Description**: Runs tests
+**Description**: Runs tests. Postgres and Redis tests start containers through
+Testcontainers and need a reachable Docker daemon. Without one, those tests
+are skipped. The other backends do not need Docker.
 **Command**: `tsx --test "./tests/**/*.test.ts"`
 
 ### `test:watch`

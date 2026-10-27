@@ -8,7 +8,8 @@
     // File Layout
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./lib/*"]
+      "@/*": ["./lib/*"],
+      "@tests/*": ["./tests/*"]
     },
 
     // Environment Settings
@@ -16,7 +17,7 @@
     "moduleResolution": "nodenext",
     "target": "esnext",
 
-    // Node sources plus the browser Storage type used by WebJsonStorage.
+    // Node sources plus the browser Storage type used by JsonWebStorage.
     "lib": ["esnext", "dom"],
     "types": ["node"],
 

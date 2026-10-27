@@ -13,8 +13,18 @@
 `@cutticat/storages` is a JSON key-value library with TTL. Built as an ESM module via tsdown.
 Source in `lib/`, tests in `tests/`, artifacts in `dist/`.
 
-JSON backends live under `lib/json/`. The package root exports the neutral ones. `./node` adds
-the Node backends. `./browser` adds `WebJsonStorage`. Blob backends are not in this tree yet.
+`lib/basic/` is the key-value core. `lib/json/` is the JSON facades on top of it. The package
+root exports the neutral JSON storages. `./node` adds the Node ones. `./browser` adds
+`JsonWebStorage`. `basic` and `blob` are not package entries. `lib/blob/` is the blob contract
+and its backends.
+
+Each of `basic`, `blob`, and `json` is split the same way. `neutral/` runs everywhere.
+`browser/` is the browser backend. `node/` is the Node backends, and `node/sql/` is Postgres
+and SQLite. `index.ts` re-exports `neutral` and the storage contract, which sits next to it.
+`index.browser.ts` adds `browser`. `index.node.ts` adds `node`. Helpers used by more than one
+group stay in a top-level `utils/`.
+Helpers used by one group sit in that group. SQL column types and statement fragments live in
+`node/sql/utils/`.
 
 ## Root directory
 
@@ -23,19 +33,62 @@ the Node backends. `./browser` adds `WebJsonStorage`. Blob backends are not in t
     - `index.ts` — `@cutticat/storages` (re-exports `json/`)
     - `index.node.ts` — `@cutticat/storages/node` (re-exports `json/index.node`)
     - `index.browser.ts` — `@cutticat/storages/browser` (re-exports `json/index.browser`)
-    - `json/` — `JsonStorage` and its backends
-      - `index.ts` — `JsonStorage`, `SchemaJsonStorage`, `InMemoryJsonStorage`,
-        `NullJsonStorage`, `isUsableTtl`, `JsonStorageEntrySchema`
-      - `index.node.ts` — the neutral barrel plus `FileJsonStorage`, `PgJsonStorage`,
-        `RedisJsonStorage`
-      - `index.browser.ts` — the neutral barrel plus `WebJsonStorage`
-      - `utils/`
-        - `index.ts` — re-exports `ttl` and `schemas`
-        - `ttl.ts` — `isUsableTtl`
-        - `schemas.ts` — `JsonStorageEntrySchema`, `JsonStorageEntry`
-  - `tests/` — tests, mirroring `lib/`
-    - `json/` — one test file per JSON backend
-    - `fakes/` — `pg-pool.ts`, `redis-client.ts`, `web-store.ts`
+    - `basic/` — key-value core, not exported by the package
+      - `index.ts` — re-exports `neutral`, `utils`, and `BasicStorage`
+      - `index.node.ts` — the neutral barrel plus `node`
+      - `index.browser.ts` — the neutral barrel plus `browser`
+      - `BasicStorage.ts` — key-value contract
+      - `neutral/` — `BasicInMemoryStorage`, `BasicNullStorage`, `BasicProxyStorage`
+      - `browser/` — `BasicWebStorage`
+      - `node/` — `BasicFileStorage`, `BasicRedisStorage`, and `sql/`
+        - `sql/` — `BasicSqlStorage`, `BasicPgStorage`, `BasicSqliteStorage`
+          - `utils/` — statement fragments and column types
+            - `index.ts` — re-exports `clause` and `typed`
+            - `clause.ts` — `SqlClause`
+            - `typed.ts` — `sqlType` and `SqlFragment`
+      - `utils/` — shared by every group, re-exported from `index.ts`
+        - `index.ts` — re-exports `entries`, `iteration`, and `ttl`
+        - `entries.ts` — `BasicStorageEntry`, `BasicStorageEntrySchema`
+        - `iteration.ts` — `valuesFromKeys`, `entriesFromKeys`
+        - `ttl.ts` — `isUsableTtl`, `expiresAtFromTtl`
+    - `blob/` — blob contract and backends, not exported by the package
+      - `index.ts` — re-exports `neutral` and `BlobStorage`
+      - `index.node.ts` — the neutral barrel plus `node`
+      - `index.browser.ts` — the neutral barrel plus `browser`
+      - `BlobStorage.ts` — blob contract
+      - `neutral/` — `BlobInMemoryStorage`, `BlobNullStorage`
+      - `browser/` — `BlobWebStorage`
+      - `node/` — `BlobFileStorage`, `BlobRedisStorage`, and `sql/`
+        - `sql/` — `BlobPgStorage`, `BlobSqliteStorage`
+      - `utils/` — byte layout shared by the file, Redis, and browser backends, not on the
+        blob barrel
+        - `index.ts` — re-exports `records`
+        - `records.ts` — `readBlobRecord`, `writeBlobRecord`, `recordBodySize`, `BlobRecord`
+    - `internal/` — helpers that are not a package entry
+      - `streams.ts` — `readStreamBytes`, `bytesToStream`
+    - `json/` — public JSON storages
+      - `index.ts` — re-exports `neutral` and `JsonStorage`
+      - `index.node.ts` — the neutral barrel plus `node`
+      - `index.browser.ts` — the neutral barrel plus `browser`
+      - `JsonStorage.ts` — JSON contract
+      - `neutral/` — `JsonInMemoryStorage`, `JsonNullStorage`, `JsonSchemaStorage`
+      - `browser/` — `JsonWebStorage`
+      - `node/` — `JsonFileStorage`, `JsonRedisStorage`, and `sql/`
+        - `sql/` — `JsonPgStorage`, `JsonSqliteStorage`
+  - `tests/` — tests, mirroring `lib/`. `@tests/*` maps to this folder
+    - `basic/` — `storage-contract.ts` for every key-value storage, then `neutral/`, `browser/`,
+      and `node/`
+    - `blob/` — `storage-contract.ts` for blobs, then the same split, plus `utils/` for the
+      byte-record format and `node/sql/` for Postgres and SQLite
+    - `json/` — `storage-contract.ts` for JSON, then the same split, plus `node/sql/` for
+      Postgres and SQLite
+    - `fakes/` — `FakeWebStorage.ts`
+    - `helpers/` — shared test helpers
+      - `assertions.ts` — `mustGet`
+      - `comparison.ts` — `byText`
+      - `docker.ts` — skip when no container runtime is reachable
+      - `iteration.ts` — `collectAsync`, `collectKeys`, `collectValues`, `collectEntries`
+      - `streams.ts` — `streamOf`
   - `documents/` — Documentation (SCRIPTS.md, STYLE_GUIDE.md, STRUCTURE.md)
   - `dist/` — Build artifacts (generated)
   - `package.json`
@@ -57,7 +110,8 @@ the Node backends. `./browser` adds `WebJsonStorage`. Blob backends are not in t
 
 ## Configuration
 
-- **tsconfig.json** — TypeScript configuration (includes `lib/` and `tests/`)
+- **tsconfig.json** — TypeScript configuration (includes `lib/` and `tests/`). `@/*` is `lib/`.
+  `@tests/*` is `tests/`
 - **tsconfig.build.json** — extends tsconfig, `lib/` only for builds
 - **tsdown.config.ts** — three ESM targets: `lib/index.ts` → `dist/neutral/`
   (`platform: "neutral"`), `lib/index.node.ts` → `dist/node/` (`platform: "node"`),

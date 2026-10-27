@@ -1,35 +1,16 @@
+import type { DeepReadonly } from "@cutticat/types"
+import type { BasicStorage, BasicStorageSetOptions } from "@/basic/BasicStorage.js"
+
+/** Options of {@link JsonStorage.set}. Same fields as {@link BasicStorageSetOptions}. */
+export type JsonStorageSetOptions = BasicStorageSetOptions
+
 /**
- * JSON key-value storage interface with TTL support.
+ * JSON key-value storage.
  *
- * @template T - Type of stored values (default `unknown`).
+ * Same methods as {@link BasicStorage}. Read and write use one type. `set` takes an options
+ * object. A missing `ttl` and `Infinity` keep the value.
  */
-export type JsonStorage<T = unknown> = {
-  /**
-   * Stores a value by key with optional time-to-live.
-   *
-   * @param key - Key to store under.
-   * @param value - Value to store.
-   * @param ttl - Time-to-live in milliseconds. When omitted, the value is stored indefinitely.
-   */
-  set(key: string, value: T, ttl?: number): Promise<void>
-
-  /**
-   * Gets a value by key.
-   *
-   * @param key - Key to retrieve.
-   * @returns The value, or `undefined` when the key is missing or the TTL has expired.
-   */
-  get(key: string): Promise<T | undefined>
-
-  /**
-   * Deletes a value by key.
-   *
-   * @param key - Key to delete.
-   */
-  delete(key: string): Promise<void>
-
-  /**
-   * Clears the entire storage.
-   */
-  clear(): Promise<void>
-}
+export type JsonStorage<
+  ValueType = unknown,
+  SetOptionsType extends JsonStorageSetOptions = JsonStorageSetOptions,
+> = BasicStorage<DeepReadonly<ValueType>, ValueType, SetOptionsType>

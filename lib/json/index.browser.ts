@@ -1,2 +1,3 @@
 export * from "./index.js"
-export * from "./WebJsonStorage.js"
+
+export * from "./browser/index.js"
