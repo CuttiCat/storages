@@ -35,8 +35,8 @@ test("BlobInMemoryStorage stores bytes, metadata, and a fresh stream on each rea
   await storage.set("photo", streamOf(Uint8Array.from([9])))
 
   const replaced = await storage.head("photo")
-  assert.equal(replaced?.size, 1)
-  assert.equal(replaced?.contentType, undefined)
-  assert.equal(replaced?.createdAt, now)
-  assert.equal(replaced?.modifiedAt, now)
+  assert.strictEqual(replaced?.size, 1)
+  assert.strictEqual(replaced?.contentType, undefined)
+  assert.strictEqual(replaced?.createdAt, now)
+  assert.strictEqual(replaced?.modifiedAt, now)
 })

@@ -12,10 +12,16 @@ import { dockerAvailable, skipWithoutDocker } from "@tests/helpers/docker.js"
 import { collectKeys } from "@tests/helpers/iteration.js"
 import { streamOf } from "@tests/helpers/streams.js"
 
+// Constants
+
 const skip = await skipWithoutDocker()
+
+// Variables
 
 let container: StartedPostgreSqlContainer | undefined
 let pool: Pool | undefined
+
+// Setup
 
 before(async () => {
   if (!(await dockerAvailable())) return
@@ -37,28 +43,23 @@ after(async () => {
   await container?.stop()
 })
 
-function createStorage(options: { tableName?: string; now?: () => number } = {}) {
-  assert.ok(pool)
-
-  const tableName = options.tableName ?? `t_${randomUUID().replaceAll("-", "")}`
-
-  return {
-    pool,
-    tableName,
-    storage: new BlobPgStorage({ pool, ...options, tableName }),
-  }
-}
+// Tests
 
 describe("BlobPgStorage", { concurrency: false }, () => {
   test("satisfies the blob contract", { skip }, async () => {
-    const { storage } = createStorage()
+    assert.ok(pool)
+
+    const storage = new BlobPgStorage({ pool, tableName: `t_${randomUUID().replaceAll("-", "")}` })
 
     await assertBlobStorageContract(storage, "BlobPgStorage")
   })
 
   test("stores bytes and metadata without packing a byte record", { skip }, async () => {
+    assert.ok(pool)
+
     let now = 1_000
-    const { storage, pool: queryPool, tableName } = createStorage({ now: () => now })
+    const tableName = `t_${randomUUID().replaceAll("-", "")}`
+    const storage = new BlobPgStorage({ pool, tableName, now: () => now })
     const payload = Uint8Array.from([0x00, 0xd8, 0xff])
     const contentType = 'image/png; title="кот"'
 
@@ -79,12 +80,12 @@ describe("BlobPgStorage", { concurrency: false }, () => {
     assert.deepStrictEqual(await readStreamBytes(await mustGet(storage, "photo")), payload)
     assert.deepStrictEqual(await readStreamBytes(await mustGet(storage, "photo")), payload)
 
-    const row = await readRow(queryPool, tableName, "photo")
+    const row = await readRow(pool, tableName, "photo")
     assert.deepStrictEqual(row.body, Buffer.from(payload))
-    assert.equal(row.content_type, contentType)
-    assert.equal(row.created_at.getTime(), now)
-    assert.equal(row.modified_at.getTime(), now)
-    assert.equal(row.size, 3)
+    assert.strictEqual(row.content_type, contentType)
+    assert.strictEqual(row.created_at.getTime(), now)
+    assert.strictEqual(row.modified_at.getTime(), now)
+    assert.strictEqual(row.size, 3)
     assert.ok(row.expires_at)
     assert.ok(row.expires_at.getTime() >= before + 50 - 5_000)
     assert.ok(row.expires_at.getTime() <= after + 50 + 5_000)
@@ -93,35 +94,39 @@ describe("BlobPgStorage", { concurrency: false }, () => {
     await storage.set("photo", streamOf(Uint8Array.from([9])))
 
     const replaced = await storage.head("photo")
-    assert.equal(replaced?.size, 1)
-    assert.equal(replaced?.contentType, undefined)
-    assert.equal(replaced?.createdAt, now)
-    assert.equal(replaced?.modifiedAt, now)
-    assert.equal((await readRow(queryPool, tableName, "photo")).expires_at, null)
+    assert.strictEqual(replaced?.size, 1)
+    assert.strictEqual(replaced?.contentType, undefined)
+    assert.strictEqual(replaced?.createdAt, now)
+    assert.strictEqual(replaced?.modifiedAt, now)
+    assert.strictEqual((await readRow(pool, tableName, "photo")).expires_at, null)
   })
 
   test("hides an expired blob on read and while listing", { skip }, async () => {
-    const { storage, pool: queryPool, tableName } = createStorage({ now: () => 1_000 })
+    assert.ok(pool)
+
+    const tableName = `t_${randomUUID().replaceAll("-", "")}`
+    const storage = new BlobPgStorage({ pool, tableName, now: () => 1_000 })
 
     await storage.set("live", streamOf(Uint8Array.from([1])))
     await storage.set("old", streamOf(Uint8Array.from([2])), { ttl: 80 })
     await sleep(150)
 
-    assert.equal(await storage.get("old"), undefined)
-    assert.equal(await storage.head("old"), undefined)
+    assert.strictEqual(await storage.get("old"), undefined)
+    assert.strictEqual(await storage.head("old"), undefined)
     assert.deepStrictEqual(await collectKeys(storage), ["live"])
 
-    const kept = await queryPool.query(
+    const kept = await pool.query(
       `SELECT key FROM "${tableName}" WHERE key = $1 AND expires_at <= now()`,
       ["old"]
     )
-    assert.equal(kept.rowCount, 1)
+    assert.strictEqual(kept.rowCount, 1)
   })
 
   test("clears only rows in its table", { skip }, async () => {
     assert.ok(pool)
 
-    const { storage, tableName } = createStorage()
+    const tableName = `t_${randomUUID().replaceAll("-", "")}`
+    const storage = new BlobPgStorage({ pool, tableName })
     const other = `t_${randomUUID().replaceAll("-", "")}`
 
     await pool.query(`CREATE TABLE "${other}" (key TEXT PRIMARY KEY, note TEXT)`)
@@ -129,27 +134,29 @@ describe("BlobPgStorage", { concurrency: false }, () => {
     await storage.set("photo", streamOf(Uint8Array.from([1])))
     await storage.clear()
 
-    assert.equal(await storage.get("photo"), undefined)
+    assert.strictEqual(await storage.get("photo"), undefined)
     const kept = await pool.query<{ note: string }>(`SELECT note FROM "${other}" WHERE key = $1`, [
       "keep",
     ])
-    assert.equal(kept.rows[0]?.note, "yes")
+    assert.strictEqual(kept.rows[0]?.note, "yes")
     await pool.query(`DROP TABLE "${other}"`)
     await pool.query(`DROP TABLE "${tableName}"`)
   })
 
   test("defaults to the pg blob table", { skip }, async () => {
     assert.ok(pool)
-    assert.equal(BlobPgStorage.defaultTableName, "cutticat_storages_blob_pg")
+    assert.strictEqual(BlobPgStorage.defaultTableName, "cutticat_storages_blob_pg")
 
     const storage = new BlobPgStorage({ pool, now: () => 1_000 })
     const key = randomUUID()
 
     await storage.set(key, streamOf(Uint8Array.from([1])))
-    assert.equal((await storage.head(key))?.size, 1)
+    assert.strictEqual((await storage.head(key))?.size, 1)
     await storage.delete(key)
   })
 })
+
+// Helpers
 
 async function readRow(pool: Pool, tableName: string, key: string) {
   const result = await pool.query<{

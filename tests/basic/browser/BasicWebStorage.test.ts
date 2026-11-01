@@ -6,9 +6,10 @@ import { assertBasicStorageContract, stringSamples } from "@tests/basic/storage-
 import { FakeWebStorage } from "@tests/fakes/FakeWebStorage.js"
 import { collectKeys } from "@tests/helpers/iteration.js"
 
+// Tests
+
 test("BasicWebStorage satisfies the storage contract", async () => {
   const storage = openStrings(new FakeWebStorage())
-
   await assertBasicStorageContract(storage, stringSamples, "BasicWebStorage")
 })
 
@@ -67,6 +68,8 @@ test("BasicWebStorage stores the internal form", async () => {
   })
   assert.strictEqual(await storage.get("key"), "value:50")
 })
+
+// Helpers
 
 function openStrings(store: FakeWebStorage, now: () => number = Date.now) {
   return new BasicWebStorage<string>({

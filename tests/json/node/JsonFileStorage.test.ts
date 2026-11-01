@@ -8,13 +8,7 @@ import { JsonFileStorage } from "@/json/node/JsonFileStorage.js"
 import { collectEntries, collectKeys, collectValues } from "@tests/helpers/iteration.js"
 import { assertJsonStorageContract } from "@tests/json/storage-contract.js"
 
-function testKeyToPath(key: string) {
-  return `${key}.json`
-}
-
-function testPathToKey(relativePath: string) {
-  return relativePath.endsWith(".json") ? relativePath.slice(0, -".json".length) : relativePath
-}
+// Tests
 
 test("JsonFileStorage satisfies the storage contract", async () => {
   await withTempDir(async dir => {
@@ -111,3 +105,13 @@ test("JsonFileStorage throws when a file is not JSON", async () => {
     await access(filePath)
   })
 })
+
+// Helpers
+
+function testKeyToPath(key: string) {
+  return `${key}.json`
+}
+
+function testPathToKey(relativePath: string) {
+  return relativePath.endsWith(".json") ? relativePath.slice(0, -".json".length) : relativePath
+}

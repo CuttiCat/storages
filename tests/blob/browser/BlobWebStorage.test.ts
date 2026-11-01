@@ -9,9 +9,10 @@ import { mustGet } from "@tests/helpers/assertions.js"
 import { collectKeys } from "@tests/helpers/iteration.js"
 import { streamOf } from "@tests/helpers/streams.js"
 
+// Tests
+
 test("BlobWebStorage satisfies the blob contract", async () => {
   const storage = new BlobWebStorage({ webStorage: new FakeWebStorage(), prefix: "app:" })
-
   await assertBlobStorageContract(storage, "BlobWebStorage")
 })
 
@@ -41,11 +42,11 @@ test("BlobWebStorage stores bytes, metadata, and a fresh stream on each read", a
   const bytes = recordBytes(raw)
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const contentTypeBytes = new TextEncoder().encode('image/png; title="кот"')
-  assert.equal(bytes[0], 1)
-  assert.equal(view.getBigUint64(1, true), 1_000n)
-  assert.equal(view.getBigUint64(9, true), 1_000n)
-  assert.equal(view.getBigUint64(17, true), 1_050n)
-  assert.equal(view.getUint16(25, true), contentTypeBytes.byteLength)
+  assert.strictEqual(bytes[0], 1)
+  assert.strictEqual(view.getBigUint64(1, true), 1_000n)
+  assert.strictEqual(view.getBigUint64(9, true), 1_000n)
+  assert.strictEqual(view.getBigUint64(17, true), 1_050n)
+  assert.strictEqual(view.getUint16(25, true), contentTypeBytes.byteLength)
   assert.deepStrictEqual(bytes.subarray(27, 27 + contentTypeBytes.byteLength), contentTypeBytes)
   assert.deepStrictEqual(bytes.subarray(27 + contentTypeBytes.byteLength), payload)
 
@@ -53,26 +54,26 @@ test("BlobWebStorage stores bytes, metadata, and a fresh stream on each read", a
   await storage.set("photo", streamOf(Uint8Array.from([9])))
 
   const replaced = await storage.head("photo")
-  assert.equal(replaced?.size, 1)
-  assert.equal(replaced?.contentType, undefined)
-  assert.equal(replaced?.createdAt, now)
-  assert.equal(replaced?.modifiedAt, now)
+  assert.strictEqual(replaced?.size, 1)
+  assert.strictEqual(replaced?.contentType, undefined)
+  assert.strictEqual(replaced?.createdAt, now)
+  assert.strictEqual(replaced?.modifiedAt, now)
 })
 
 test("BlobWebStorage keeps an empty body and an odd-sized record", async () => {
   const store = new FakeWebStorage()
   const storage = new BlobWebStorage({ webStorage: store, prefix: "app:", now: () => 1_000 })
 
-  assert.equal(await storage.head("missing"), undefined)
+  assert.strictEqual(await storage.head("missing"), undefined)
 
   await storage.set("empty", streamOf())
   const raw = store.getItem("app:empty")
   assert.ok(raw)
-  assert.equal(raw.length, 17)
+  assert.strictEqual(raw.length, 17)
 
   const head = await storage.head("empty")
-  assert.equal(head?.size, 0)
-  assert.equal(head?.contentType, undefined)
+  assert.strictEqual(head?.size, 0)
+  assert.strictEqual(head?.contentType, undefined)
   assert.deepStrictEqual(await readStreamBytes(await mustGet(storage, "empty")), new Uint8Array())
 })
 
@@ -87,10 +88,10 @@ test("BlobWebStorage drops an expired blob on read and while listing", async () 
   now = 1_100
 
   assert.deepStrictEqual(await collectKeys(storage), ["live"])
-  assert.equal(store.getItem("app:old"), null)
-  assert.equal(store.getItem("other"), "keep")
-  assert.equal(await storage.get("old"), undefined)
-  assert.equal(await storage.head("old"), undefined)
+  assert.strictEqual(store.getItem("app:old"), null)
+  assert.strictEqual(store.getItem("other"), "keep")
+  assert.strictEqual(await storage.get("old"), undefined)
+  assert.strictEqual(await storage.head("old"), undefined)
 })
 
 test("BlobWebStorage leaves a broken record in place", async () => {
@@ -101,7 +102,7 @@ test("BlobWebStorage leaves a broken record in place", async () => {
   store.setItem("app:photo", broken)
 
   await assert.rejects(() => storage.get("photo"), /version 2 is not supported/)
-  assert.equal(store.getItem("app:photo"), broken)
+  assert.strictEqual(store.getItem("app:photo"), broken)
 })
 
 test("BlobWebStorage rejects a content type longer than 65535 bytes", async () => {
@@ -115,7 +116,7 @@ test("BlobWebStorage rejects a content type longer than 65535 bytes", async () =
     () => storage.set("photo", streamOf(Uint8Array.from([2])), { contentType: "a".repeat(65_536) }),
     /longer than 65535 bytes/
   )
-  assert.equal(store.getItem("app:photo"), raw)
+  assert.strictEqual(store.getItem("app:photo"), raw)
   assert.deepStrictEqual(
     await readStreamBytes(await mustGet(storage, "photo")),
     Uint8Array.from([1])
@@ -123,7 +124,7 @@ test("BlobWebStorage rejects a content type longer than 65535 bytes", async () =
 
   const maxType = "b".repeat(65_535)
   await storage.set("photo", streamOf(Uint8Array.from([3])), { contentType: maxType })
-  assert.equal((await storage.head("photo"))?.contentType, maxType)
+  assert.strictEqual((await storage.head("photo"))?.contentType, maxType)
 })
 
 test("BlobWebStorage defaults to the cutticat prefix and clears only those keys", async () => {
@@ -136,9 +137,11 @@ test("BlobWebStorage defaults to the cutticat prefix and clears only those keys"
 
   await storage.clear()
 
-  assert.equal(await storage.get("photo"), undefined)
-  assert.equal(store.getItem("other"), "keep")
+  assert.strictEqual(await storage.get("photo"), undefined)
+  assert.strictEqual(store.getItem("other"), "keep")
 })
+
+// Helpers
 
 function recordBytes(value: string): Uint8Array {
   const separatorAt = value.indexOf(":")

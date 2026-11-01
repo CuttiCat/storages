@@ -26,11 +26,11 @@ test("writeBlobRecord stores the header, then the body", async () => {
   const contentTypeBytes = new TextEncoder().encode(contentType)
   const view = new DataView(encoded.buffer, encoded.byteOffset, encoded.byteLength)
 
-  assert.equal(encoded[0], 1)
-  assert.equal(view.getBigUint64(1, true), 1_000n)
-  assert.equal(view.getBigUint64(9, true), 1_000n)
-  assert.equal(view.getBigUint64(17, true), 1_050n)
-  assert.equal(view.getUint16(25, true), contentTypeBytes.byteLength)
+  assert.strictEqual(encoded[0], 1)
+  assert.strictEqual(view.getBigUint64(1, true), 1_000n)
+  assert.strictEqual(view.getBigUint64(9, true), 1_000n)
+  assert.strictEqual(view.getBigUint64(17, true), 1_050n)
+  assert.strictEqual(view.getUint16(25, true), contentTypeBytes.byteLength)
   assert.deepStrictEqual(encoded.subarray(27, 27 + contentTypeBytes.byteLength), contentTypeBytes)
   assert.deepStrictEqual(encoded.subarray(27 + contentTypeBytes.byteLength), payload)
 })
@@ -47,7 +47,7 @@ test("readBlobRecord returns the body without reading it up front", async () => 
     })
   )
 
-  assert.equal(source.pulled, 0)
+  assert.strictEqual(source.pulled, 0)
   assert.deepStrictEqual(record, {
     stream: record.stream,
     createdAt,
@@ -72,7 +72,7 @@ test("readBlobRecord drops a zero expiry and an empty content type", async () =>
     { createdAt: record.createdAt, modifiedAt: record.modifiedAt, expiresAt: record.expiresAt },
     { createdAt, modifiedAt, expiresAt: undefined }
   )
-  assert.equal(record.contentType, undefined)
+  assert.strictEqual(record.contentType, undefined)
 })
 
 test("writeBlobRecord rejects a content type longer than 65535 bytes", () => {
@@ -95,8 +95,8 @@ test("readBlobRecord rejects a foreign version and a short header", async () => 
 
   await assert.rejects(() => readBlobRecord(foreign), /version 2 is not supported/)
   await assert.rejects(() => readBlobRecord(truncated), /ended early/)
-  assert.equal(foreign.locked, false)
-  assert.equal(truncated.locked, false)
+  assert.strictEqual(foreign.locked, false)
+  assert.strictEqual(truncated.locked, false)
 })
 
 test("cancelling the body releases both streams", async () => {
@@ -105,9 +105,9 @@ test("cancelling the body releases both streams", async () => {
   const record = await readBlobRecord(encoded)
 
   await record.stream.cancel()
-  assert.equal(source.locked, false)
-  assert.equal(encoded.locked, false)
-  assert.equal(record.stream.locked, false)
+  assert.strictEqual(source.locked, false)
+  assert.strictEqual(encoded.locked, false)
+  assert.strictEqual(record.stream.locked, false)
 })
 
 test("writeBlobRecord throws an invalid timestamp before locking the body", () => {
@@ -122,7 +122,7 @@ test("writeBlobRecord throws an invalid timestamp before locking the body", () =
       }),
     RangeError
   )
-  assert.equal(source.locked, false)
+  assert.strictEqual(source.locked, false)
 })
 
 // Helpers

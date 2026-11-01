@@ -4,15 +4,21 @@ import { after, before, describe, test } from "node:test"
 import type { StartedRedisContainer } from "@testcontainers/redis"
 import { createClient, type RedisClientType } from "redis"
 import { z } from "zod"
-import { JsonRedisStorage, type JsonRedisStorageOptions } from "@/json/node/JsonRedisStorage.js"
+import { JsonRedisStorage } from "@/json/node/JsonRedisStorage.js"
 import { dockerAvailable, skipWithoutDocker } from "@tests/helpers/docker.js"
 import { collectKeys } from "@tests/helpers/iteration.js"
 import { assertJsonStorageContract } from "@tests/json/storage-contract.js"
 
+// Constants
+
 const skip = await skipWithoutDocker()
+
+// Variables
 
 let container: StartedRedisContainer | undefined
 let client: RedisClientType | undefined
+
+// Setup
 
 before(async () => {
   if (!(await dockerAvailable())) return
@@ -29,61 +35,61 @@ after(async () => {
   await container?.stop()
 })
 
-function createStorage<ValueType>(
-  options: Omit<JsonRedisStorageOptions<ValueType>, "client" | "prefix"> & { prefix?: string } = {}
-) {
-  assert.ok(client)
-
-  const prefix = options.prefix ?? `test:${randomUUID()}:`
-
-  return {
-    client,
-    prefix,
-    storage: new JsonRedisStorage<ValueType>({ client, ...options, prefix }),
-  }
-}
+// Tests
 
 describe("JsonRedisStorage", { concurrency: false }, () => {
   test("satisfies the storage contract", { skip }, async () => {
-    const { storage } = createStorage()
+    assert.ok(client)
+
+    const storage = new JsonRedisStorage({ client, prefix: `test:${randomUUID()}:` })
 
     await assertJsonStorageContract(storage, "JsonRedisStorage")
   })
 
   test("clears only keys with the prefix", { skip }, async () => {
-    const { storage, client: redis } = createStorage<string>()
+    assert.ok(client)
+
+    const storage = new JsonRedisStorage<string>({ client, prefix: `test:${randomUUID()}:` })
 
     await storage.set("key1", "value1")
     await storage.set("key2", "value2")
-    await redis.set("other:key", "other-value")
+    await client.set("other:key", "other-value")
     await storage.clear()
 
     assert.strictEqual(await storage.get("key1"), undefined)
     assert.strictEqual(await storage.get("key2"), undefined)
-    assert.strictEqual(await redis.get("other:key"), "other-value")
-    await redis.del("other:key")
+    assert.strictEqual(await client.get("other:key"), "other-value")
+    await client.del("other:key")
   })
 
   test("matches glob characters in the prefix as text", { skip }, async () => {
+    assert.ok(client)
+
     const id = randomUUID()
     const prefix = `glob:${id}:a*b?c[d]\\e:`
-    const { storage, client: redis } = createStorage<string>({ prefix })
+    const storage = new JsonRedisStorage<string>({ client, prefix })
     const stranger = `glob:${id}:aXbYcde:stranger`
 
     await storage.set("mine", "yes")
-    await redis.set(stranger, "no")
+    await client.set(stranger, "no")
 
     assert.deepStrictEqual(await collectKeys(storage), ["mine"])
     await storage.clear()
 
     assert.strictEqual(await storage.get("mine"), undefined)
-    assert.strictEqual(await redis.get(stranger), "no")
-    await redis.del(stranger)
+    assert.strictEqual(await client.get(stranger), "no")
+    await client.del(stranger)
   })
 
   test("with a schema returns a typed value", { skip }, async () => {
+    assert.ok(client)
+
     const schema = z.object({ id: z.number(), name: z.string() })
-    const { storage } = createStorage({ schema })
+    const storage = new JsonRedisStorage({
+      client,
+      prefix: `test:${randomUUID()}:`,
+      schema,
+    })
 
     await storage.set("user:1", { id: 1, name: "John" })
     const user = await storage.get("user:1")
@@ -92,21 +98,27 @@ describe("JsonRedisStorage", { concurrency: false }, () => {
   })
 
   test("throws when a schema rejects the value", { skip }, async () => {
+    assert.ok(client)
+
     const schema = z.object({ id: z.number(), name: z.string() })
-    const { storage, client: redis, prefix } = createStorage({ schema })
+    const prefix = `test:${randomUUID()}:`
+    const storage = new JsonRedisStorage({ client, prefix, schema })
     const raw = JSON.stringify({ invalid: "data" })
 
-    await redis.set(`${prefix}bad`, raw)
+    await client.set(`${prefix}bad`, raw)
     await assert.rejects(() => storage.get("bad"), z.ZodError)
-    assert.strictEqual(await redis.get(`${prefix}bad`), raw)
+    assert.strictEqual(await client.get(`${prefix}bad`), raw)
   })
 
   test("throws when a value is not JSON", { skip }, async () => {
-    const { storage, client: redis, prefix } = createStorage()
+    assert.ok(client)
 
-    await redis.set(`${prefix}bad`, "not-json")
+    const prefix = `test:${randomUUID()}:`
+    const storage = new JsonRedisStorage({ client, prefix })
+
+    await client.set(`${prefix}bad`, "not-json")
     await assert.rejects(() => storage.get("bad"), SyntaxError)
-    assert.strictEqual(await redis.get(`${prefix}bad`), "not-json")
+    assert.strictEqual(await client.get(`${prefix}bad`), "not-json")
   })
 
   test("defaults to the cutticat prefix", { skip }, async () => {

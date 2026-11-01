@@ -2,32 +2,17 @@ import assert from "node:assert"
 import { DatabaseSync } from "node:sqlite"
 import { test } from "node:test"
 import { z } from "zod"
-import {
-  JsonSqliteStorage,
-  type JsonSqliteStorageOptions,
-} from "@/json/node/sql/JsonSqliteStorage.js"
+import { JsonSqliteStorage } from "@/json/node/sql/JsonSqliteStorage.js"
 import { assertJsonStorageContract } from "@tests/json/storage-contract.js"
 
-function createStorage<ValueType>(
-  options: Omit<JsonSqliteStorageOptions<ValueType>, "database"> = {}
-) {
-  const database = new DatabaseSync(":memory:")
-
-  return {
-    database,
-    storage: new JsonSqliteStorage<ValueType>({ database, ...options }),
-  }
-}
-
 test("JsonSqliteStorage satisfies the storage contract", async () => {
-  const { storage } = createStorage()
-
+  const storage = new JsonSqliteStorage({ database: new DatabaseSync(":memory:") })
   await assertJsonStorageContract(storage, "JsonSqliteStorage")
 })
 
 test("JsonSqliteStorage with a schema returns a typed value", async () => {
   const schema = z.object({ id: z.number(), name: z.string() })
-  const { storage } = createStorage({ schema })
+  const storage = new JsonSqliteStorage({ database: new DatabaseSync(":memory:"), schema })
 
   await storage.set("user:1", { id: 1, name: "John" })
   const user = await storage.get("user:1")
@@ -36,8 +21,9 @@ test("JsonSqliteStorage with a schema returns a typed value", async () => {
 })
 
 test("JsonSqliteStorage throws when a schema rejects the value", async () => {
+  const database = new DatabaseSync(":memory:")
   const schema = z.object({ id: z.number(), name: z.string() })
-  const { database, storage } = createStorage({ schema })
+  const storage = new JsonSqliteStorage({ database, schema })
   const raw = { invalid: "data" }
 
   await storage.set("bad", { id: 1, name: "John" })
@@ -53,7 +39,8 @@ test("JsonSqliteStorage throws when a schema rejects the value", async () => {
 })
 
 test("JsonSqliteStorage throws when a value is not JSON", async () => {
-  const { database, storage } = createStorage()
+  const database = new DatabaseSync(":memory:")
+  const storage = new JsonSqliteStorage({ database })
 
   await storage.set("bad", { ok: true })
   database

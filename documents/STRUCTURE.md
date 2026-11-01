@@ -10,13 +10,13 @@
 
 ## Overview
 
-`@cutticat/storages` is a JSON key-value library with TTL. Built as an ESM module via tsdown.
-Source in `lib/`, tests in `tests/`, artifacts in `dist/`.
+`@cutticat/storages` is a key-value library with TTL, for JSON values and byte streams. Built as
+an ESM module via tsdown. Source in `lib/`, tests in `tests/`, artifacts in `dist/`.
 
-`lib/basic/` is the key-value core. `lib/json/` is the JSON facades on top of it. The package
-root exports the neutral JSON storages. `./node` adds the Node ones. `./browser` adds
-`JsonWebStorage`. `basic` and `blob` are not package entries. `lib/blob/` is the blob contract
-and its backends.
+`lib/basic/` is the key-value core. `lib/json/` and `lib/blob/` are the facades on top of it. The
+package root exports the neutral JSON and blob storages. `./node` adds the Node ones. `./browser`
+adds `JsonWebStorage` and `BlobWebStorage`. `basic` is not a package entry. Byte-record helpers
+stay off the blob barrel.
 
 Each of `basic`, `blob`, and `json` is split the same way. `neutral/` runs everywhere.
 `browser/` is the browser backend. `node/` is the Node backends, and `node/sql/` is Postgres
@@ -30,9 +30,11 @@ Helpers used by one group sit in that group. SQL column types and statement frag
 
 - `storages/`
   - `lib/` — library source
-    - `index.ts` — `@cutticat/storages` (re-exports `json/`)
-    - `index.node.ts` — `@cutticat/storages/node` (re-exports `json/index.node`)
-    - `index.browser.ts` — `@cutticat/storages/browser` (re-exports `json/index.browser`)
+    - `index.ts` — `@cutticat/storages` (re-exports `blob/` and `json/`)
+    - `index.node.ts` — `@cutticat/storages/node` (re-exports `blob/index.node` and
+      `json/index.node`)
+    - `index.browser.ts` — `@cutticat/storages/browser` (re-exports `blob/index.browser` and
+      `json/index.browser`)
     - `basic/` — key-value core, not exported by the package
       - `index.ts` — re-exports `neutral`, `utils`, and `BasicStorage`
       - `index.node.ts` — the neutral barrel plus `node`
@@ -51,7 +53,7 @@ Helpers used by one group sit in that group. SQL column types and statement frag
         - `entries.ts` — `BasicStorageEntry`, `BasicStorageEntrySchema`
         - `iteration.ts` — `valuesFromKeys`, `entriesFromKeys`
         - `ttl.ts` — `isUsableTtl`, `expiresAtFromTtl`
-    - `blob/` — blob contract and backends, not exported by the package
+    - `blob/` — blob contract and backends, exported from the package entries above
       - `index.ts` — re-exports `neutral` and `BlobStorage`
       - `index.node.ts` — the neutral barrel plus `node`
       - `index.browser.ts` — the neutral barrel plus `browser`

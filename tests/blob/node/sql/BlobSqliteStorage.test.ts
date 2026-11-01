@@ -9,26 +9,23 @@ import { mustGet } from "@tests/helpers/assertions.js"
 import { collectKeys } from "@tests/helpers/iteration.js"
 import { streamOf } from "@tests/helpers/streams.js"
 
-function createStorage(options: { tableName?: string; now?: () => number } = {}) {
-  const database = new DatabaseSync(":memory:")
-  const tableName = options.tableName ?? `t_${randomUUID().replaceAll("-", "")}`
-
-  return {
-    database,
-    tableName,
-    storage: new BlobSqliteStorage({ database, ...options, tableName }),
-  }
-}
+// Tests
 
 test("BlobSqliteStorage satisfies the blob contract", async () => {
-  const { storage } = createStorage()
+  const database = new DatabaseSync(":memory:")
+  const storage = new BlobSqliteStorage({
+    database,
+    tableName: `t_${randomUUID().replaceAll("-", "")}`,
+  })
 
   await assertBlobStorageContract(storage, "BlobSqliteStorage")
 })
 
 test("BlobSqliteStorage stores bytes and metadata", async () => {
   let now = 1_000
-  const { storage, database, tableName } = createStorage({ now: () => now })
+  const database = new DatabaseSync(":memory:")
+  const tableName = `t_${randomUUID().replaceAll("-", "")}`
+  const storage = new BlobSqliteStorage({ database, tableName, now: () => now })
   const payload = Uint8Array.from([0x00, 0xd8, 0xff])
   const contentType = 'image/png; title="кот"'
 
@@ -49,40 +46,44 @@ test("BlobSqliteStorage stores bytes and metadata", async () => {
 
   const row = readRow(database, tableName, "photo")
   assert.deepStrictEqual(row.body, payload)
-  assert.equal(row.content_type, contentType)
-  assert.equal(row.created_at, now)
-  assert.equal(row.modified_at, now)
-  assert.equal(row.size, 3)
-  assert.equal(row.expires_at, now + 50)
+  assert.strictEqual(row.content_type, contentType)
+  assert.strictEqual(row.created_at, now)
+  assert.strictEqual(row.modified_at, now)
+  assert.strictEqual(row.size, 3)
+  assert.strictEqual(row.expires_at, now + 50)
 
   now = 1_500
   await storage.set("photo", streamOf(Uint8Array.from([9])))
 
   const replaced = await storage.head("photo")
-  assert.equal(replaced?.size, 1)
-  assert.equal(replaced?.contentType, undefined)
-  assert.equal(replaced?.createdAt, now)
-  assert.equal(replaced?.modifiedAt, now)
-  assert.equal(readRow(database, tableName, "photo").expires_at, null)
+  assert.strictEqual(replaced?.size, 1)
+  assert.strictEqual(replaced?.contentType, undefined)
+  assert.strictEqual(replaced?.createdAt, now)
+  assert.strictEqual(replaced?.modifiedAt, now)
+  assert.strictEqual(readRow(database, tableName, "photo").expires_at, null)
 })
 
 test("BlobSqliteStorage hides an expired blob on read and while listing", async () => {
   let now = 1_000
-  const { storage, database, tableName } = createStorage({ now: () => now })
+  const database = new DatabaseSync(":memory:")
+  const tableName = `t_${randomUUID().replaceAll("-", "")}`
+  const storage = new BlobSqliteStorage({ database, tableName, now: () => now })
 
   await storage.set("live", streamOf(Uint8Array.from([1])))
   await storage.set("old", streamOf(Uint8Array.from([2])), { ttl: 80 })
 
   now = 1_200
 
-  assert.equal(await storage.get("old"), undefined)
-  assert.equal(await storage.head("old"), undefined)
+  assert.strictEqual(await storage.get("old"), undefined)
+  assert.strictEqual(await storage.head("old"), undefined)
   assert.deepStrictEqual(await collectKeys(storage), ["live"])
-  assert.equal(readRow(database, tableName, "old").expires_at, 1_080)
+  assert.strictEqual(readRow(database, tableName, "old").expires_at, 1_080)
 })
 
 test("BlobSqliteStorage clears only rows in its table", async () => {
-  const { storage, database, tableName } = createStorage()
+  const database = new DatabaseSync(":memory:")
+  const tableName = `t_${randomUUID().replaceAll("-", "")}`
+  const storage = new BlobSqliteStorage({ database, tableName })
   const other = `t_${randomUUID().replaceAll("-", "")}`
 
   database.exec(`CREATE TABLE "${other}" (key TEXT PRIMARY KEY, note TEXT)`)
@@ -90,26 +91,28 @@ test("BlobSqliteStorage clears only rows in its table", async () => {
   await storage.set("photo", streamOf(Uint8Array.from([1])))
   await storage.clear()
 
-  assert.equal(await storage.get("photo"), undefined)
+  assert.strictEqual(await storage.get("photo"), undefined)
   const kept = database.prepare(`SELECT note FROM "${other}" WHERE key = ?`).get("keep") as {
     note: string
   }
-  assert.equal(kept.note, "yes")
+  assert.strictEqual(kept.note, "yes")
   database.exec(`DROP TABLE "${other}"`)
   database.exec(`DROP TABLE "${tableName}"`)
 })
 
 test("BlobSqliteStorage defaults to the sqlite blob table", async () => {
-  assert.equal(BlobSqliteStorage.defaultTableName, "cutticat_storages_blob_sqlite")
+  assert.strictEqual(BlobSqliteStorage.defaultTableName, "cutticat_storages_blob_sqlite")
 
   const database = new DatabaseSync(":memory:")
   const storage = new BlobSqliteStorage({ database, now: () => 1_000 })
   const key = randomUUID()
 
   await storage.set(key, streamOf(Uint8Array.from([1])))
-  assert.equal((await storage.head(key))?.size, 1)
+  assert.strictEqual((await storage.head(key))?.size, 1)
   await storage.delete(key)
 })
+
+// Helpers
 
 function readRow(database: DatabaseSync, tableName: string, key: string) {
   const row = database

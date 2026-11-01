@@ -4,7 +4,7 @@
     "access": "public"
   },
   "version": "2.0.0",
-  "description": "CuttiCat storages with TTL library",
+  "description": "Key-value storage for JSON values and byte streams, with TTL",
   "author": "Maksim Victorovich Fomin",
   "repository": {
     "type": "git",
@@ -14,6 +14,7 @@
   "keywords": [
     "storage",
     "key-value",
+    "blob",
     "ttl",
     "cache",
     "redis",
@@ -41,7 +42,7 @@
   },
   "dependencies": {
     "@cutticat/code-units": "^1.2.0",
-    "@cutticat/fs-extras": "^2.0.3",
+    "@cutticat/fs-extras": "^3.0.0",
     "@cutticat/types": "^1.7.2",
     "zod": "^4.4.3"
   },

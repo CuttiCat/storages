@@ -10,6 +10,8 @@ import { mustGet } from "@tests/helpers/assertions.js"
 import { collectKeys } from "@tests/helpers/iteration.js"
 import { streamOf } from "@tests/helpers/streams.js"
 
+// Tests
+
 test("BlobFileStorage satisfies the blob contract", async () => {
   await withTempDir(async dir => {
     await assertBlobStorageContract(new BlobFileStorage({ rootDir: dir }), "BlobFileStorage")
@@ -40,11 +42,11 @@ test("BlobFileStorage stores bytes, metadata, and a fresh stream on each read", 
     const raw = await readFile(join(dir, blobName("photo")))
     const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength)
     const contentTypeBytes = new TextEncoder().encode('image/png; title="кот"')
-    assert.equal(raw[0], 1)
-    assert.equal(view.getBigUint64(1, true), 1_000n)
-    assert.equal(view.getBigUint64(9, true), 1_000n)
-    assert.equal(view.getBigUint64(17, true), 1_050n)
-    assert.equal(view.getUint16(25, true), contentTypeBytes.byteLength)
+    assert.strictEqual(raw[0], 1)
+    assert.strictEqual(view.getBigUint64(1, true), 1_000n)
+    assert.strictEqual(view.getBigUint64(9, true), 1_000n)
+    assert.strictEqual(view.getBigUint64(17, true), 1_050n)
+    assert.strictEqual(view.getUint16(25, true), contentTypeBytes.byteLength)
     assert.deepStrictEqual(
       new Uint8Array(raw.subarray(27, 27 + contentTypeBytes.byteLength)),
       contentTypeBytes
@@ -55,10 +57,10 @@ test("BlobFileStorage stores bytes, metadata, and a fresh stream on each read", 
     await storage.set("photo", streamOf(Uint8Array.from([9])))
 
     const replaced = await storage.head("photo")
-    assert.equal(replaced?.size, 1)
-    assert.equal(replaced?.contentType, undefined)
-    assert.equal(replaced?.createdAt, now)
-    assert.equal(replaced?.modifiedAt, now)
+    assert.strictEqual(replaced?.size, 1)
+    assert.strictEqual(replaced?.contentType, undefined)
+    assert.strictEqual(replaced?.createdAt, now)
+    assert.strictEqual(replaced?.modifiedAt, now)
   })
 })
 
@@ -73,8 +75,8 @@ test("BlobFileStorage drops an expired blob on read and while listing", async ()
 
     assert.deepStrictEqual(await collectKeys(storage), ["live"])
     await assert.rejects(() => readFile(join(dir, blobName("old"))), { code: "ENOENT" })
-    assert.equal(await storage.get("old"), undefined)
-    assert.equal(await storage.head("old"), undefined)
+    assert.strictEqual(await storage.get("old"), undefined)
+    assert.strictEqual(await storage.head("old"), undefined)
   })
 })
 
@@ -113,11 +115,13 @@ test("BlobFileStorage rejects a content type longer than 65535 bytes", async () 
 })
 
 test("BlobFileStorage defaults to the blob-file directory name", () => {
-  assert.equal(
+  assert.strictEqual(
     BlobFileStorage.defaultRootDir(),
     join(process.cwd(), ".cutticat", "storages", "blob-file")
   )
 })
+
+// Helpers
 
 function blobName(key: string): string {
   return BlobFileStorage.defaultKeyToPath(key)

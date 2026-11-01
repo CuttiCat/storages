@@ -4,14 +4,20 @@ import { after, before, test } from "node:test"
 import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql"
 import { Pool } from "pg"
 import { z } from "zod"
-import { JsonPgStorage, type JsonPgStorageOptions } from "@/json/node/sql/JsonPgStorage.js"
+import { JsonPgStorage } from "@/json/node/sql/JsonPgStorage.js"
 import { dockerAvailable, skipWithoutDocker } from "@tests/helpers/docker.js"
 import { assertJsonStorageContract } from "@tests/json/storage-contract.js"
 
+// Constants
+
 const skip = await skipWithoutDocker()
+
+// Variables
 
 let container: StartedPostgreSqlContainer | undefined
 let pool: Pool | undefined
+
+// Setup
 
 before(async () => {
   if (!(await dockerAvailable())) return
@@ -33,28 +39,25 @@ after(async () => {
   await container?.stop()
 })
 
-function createStorage<ValueType>(
-  options: Omit<JsonPgStorageOptions<ValueType>, "pool" | "tableName"> = {}
-) {
-  assert.ok(pool)
-
-  const tableName = `t_${randomUUID().replaceAll("-", "")}`
-
-  return {
-    tableName,
-    storage: new JsonPgStorage<ValueType>({ pool, tableName, ...options }),
-  }
-}
+// Tests
 
 test("JsonPgStorage satisfies the storage contract", { skip }, async () => {
-  const { storage } = createStorage()
+  assert.ok(pool)
+
+  const storage = new JsonPgStorage({ pool, tableName: `t_${randomUUID().replaceAll("-", "")}` })
 
   await assertJsonStorageContract(storage, "JsonPgStorage")
 })
 
 test("JsonPgStorage with a schema returns a typed value", { skip }, async () => {
+  assert.ok(pool)
+
   const schema = z.object({ id: z.number(), name: z.string() })
-  const { storage } = createStorage({ schema })
+  const storage = new JsonPgStorage({
+    pool,
+    tableName: `t_${randomUUID().replaceAll("-", "")}`,
+    schema,
+  })
 
   await storage.set("user:1", { id: 1, name: "John" })
   const user = await storage.get("user:1")
@@ -66,7 +69,8 @@ test("JsonPgStorage throws when a schema rejects the value", { skip }, async () 
   assert.ok(pool)
 
   const schema = z.object({ id: z.number(), name: z.string() })
-  const { storage, tableName } = createStorage({ schema })
+  const tableName = `t_${randomUUID().replaceAll("-", "")}`
+  const storage = new JsonPgStorage({ pool, tableName, schema })
   const raw = { invalid: "data" }
 
   await storage.set("bad", { id: 1, name: "John" })

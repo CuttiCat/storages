@@ -9,30 +9,11 @@ import { readStreamBytes } from "@/internal/streams.js"
 import { assertBasicStorageContract, stringSamples } from "@tests/basic/storage-contract.js"
 import { collectKeys } from "@tests/helpers/iteration.js"
 
+// Tests
+
 test("BasicFileStorage satisfies the storage contract", async () => {
   await withTempDir(async dir => {
-    const storage = new BasicFileStorage<
-      string,
-      string,
-      { value: string; stream: ReadableStream<Uint8Array> },
-      string
-    >({
-      rootDir: dir,
-      keyToPath: BasicFileStorage.createDefaultKeyToPath(".json"),
-      toInternal: value => value,
-      fromInternal: raw => raw.value,
-      serializeInternal: entry =>
-        JSON.stringify({ value: entry.value, expiresAt: entry.expiresAt }),
-      deserializeInternal: async ({ stream }) => {
-        const bytes = await readStreamBytes(stream)
-        const entry = JSON.parse(Buffer.from(bytes).toString()) as {
-          value: string
-          expiresAt?: number
-        }
-
-        return { value: { value: entry.value, stream }, expiresAt: entry.expiresAt }
-      },
-    })
+    const storage = openStringFiles(dir, BasicFileStorage.createDefaultKeyToPath(".json"))
 
     await assertBasicStorageContract(storage, stringSamples, "BasicFileStorage")
   })
@@ -147,6 +128,8 @@ test("BasicFileStorage keeps the previous file when a write fails", async () => 
     assert.deepStrictEqual(await readdir(dir), ["key.json"])
   })
 })
+
+// Helpers
 
 function openStringFiles(dir: string, keyToPath: (key: string) => string) {
   return new BasicFileStorage<
