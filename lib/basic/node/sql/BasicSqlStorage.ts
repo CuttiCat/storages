@@ -159,8 +159,8 @@ export abstract class BasicSqlStorage<
 
   // - Private
 
-  private _initialized = false
-  private _lastSweepAt = 0
+  #initialized = false
+  #lastSweepAt = 0
 
   // Constructor
 
@@ -208,7 +208,7 @@ export abstract class BasicSqlStorage<
     const ttl = options?.ttl
     const columns = await this._write(value, options)
 
-    await this._insert(key, columns, isUsableTtl(ttl) ? ttl : null)
+    await this.#insert(key, columns, isUsableTtl(ttl) ? ttl : null)
   }
 
   /** @inheritdoc */
@@ -227,7 +227,7 @@ export abstract class BasicSqlStorage<
   async *keys(): AsyncIterableIterator<string> {
     await this._prepare()
 
-    const live = this._liveRows()
+    const live = this.#liveRows()
     const rows = await this._query<{ key: string }>(
       `SELECT key FROM ${this._tableName} WHERE ${live.sql}`,
       live.params
@@ -357,7 +357,7 @@ export abstract class BasicSqlStorage<
    * @returns Promise that resolves when the table and index exist.
    */
   protected async _ensureInitialized(): Promise<void> {
-    if (this._initialized) return
+    if (this.#initialized) return
 
     const columns = [
       "key TEXT PRIMARY KEY",
@@ -374,7 +374,7 @@ export abstract class BasicSqlStorage<
     await this._query(sql, [])
     await this._query(this._expiresAtIndexSql(), [])
 
-    this._initialized = true
+    this.#initialized = true
   }
 
   /**
@@ -393,7 +393,7 @@ export abstract class BasicSqlStorage<
   ): Promise<ColumnResults<Columns, Name> | undefined> {
     await this._prepare()
 
-    const live = this._liveRows()
+    const live = this.#liveRows()
     const list = columns.map(name => this._quoteIdentifier(name)).join(", ")
     const sql = [
       `SELECT ${list} FROM ${this._tableName}`,
@@ -416,11 +416,11 @@ export abstract class BasicSqlStorage<
     await this._ensureInitialized()
 
     const now = Date.now()
-    if (now - this._lastSweepAt < this._sweepIntervalMs) return
+    if (now - this.#lastSweepAt < this._sweepIntervalMs) return
 
-    const expired = this._expiredRows()
+    const expired = this.#expiredRows()
     await this._query(`DELETE FROM ${this._tableName} WHERE ${expired.sql}`, expired.params)
-    this._lastSweepAt = Date.now()
+    this.#lastSweepAt = Date.now()
   }
 
   // - Private
@@ -433,7 +433,7 @@ export abstract class BasicSqlStorage<
    *
    * @returns Predicate and its bound values.
    */
-  private _liveRows(): SqlClause {
+  #liveRows(): SqlClause {
     const now = this._nowSql()
     return { sql: `expires_at IS NULL OR expires_at > ${now.sql}`, params: now.params }
   }
@@ -445,7 +445,7 @@ export abstract class BasicSqlStorage<
    *
    * @returns Predicate and its bound values.
    */
-  private _expiredRows(): SqlClause {
+  #expiredRows(): SqlClause {
     const now = this._nowSql()
     return { sql: `expires_at IS NOT NULL AND expires_at <= ${now.sql}`, params: now.params }
   }
@@ -460,11 +460,7 @@ export abstract class BasicSqlStorage<
    * @param ttl - TTL in milliseconds, or `null` when the row is kept.
    * @returns Promise that resolves when the row is stored.
    */
-  private async _insert(
-    key: string,
-    columns: ColumnBinds<Columns>,
-    ttl: number | null
-  ): Promise<void> {
+  async #insert(key: string, columns: ColumnBinds<Columns>, ttl: number | null): Promise<void> {
     const names = Object.keys(columns) as (keyof Columns & string)[]
     const quotedNames = names.map(name => this._quoteIdentifier(name))
     const placeholders = names.map((_, index) => this._placeholder(index + 2))

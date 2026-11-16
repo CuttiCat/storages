@@ -204,7 +204,7 @@ export class BasicRedisStorage<
   async clear(): Promise<void> {
     const batch: string[] = []
 
-    for await (const fullKey of this._scanFullKeys()) {
+    for await (const fullKey of this.#scanFullKeys()) {
       batch.push(fullKey)
       if (batch.length < 100) continue
 
@@ -217,7 +217,7 @@ export class BasicRedisStorage<
 
   /** @inheritdoc */
   async *keys(): AsyncIterableIterator<string> {
-    for await (const fullKey of this._scanFullKeys()) yield fullKey.slice(this._prefix.length)
+    for await (const fullKey of this.#scanFullKeys()) yield fullKey.slice(this._prefix.length)
   }
 
   /** @inheritdoc */
@@ -266,7 +266,7 @@ export class BasicRedisStorage<
    *
    * @returns Iterator of Redis keys, including the prefix.
    */
-  private async *_scanFullKeys(): AsyncIterableIterator<string> {
+  async *#scanFullKeys(): AsyncIterableIterator<string> {
     for await (const batch of this._client.scanIterator({
       MATCH: `${this._prefix.replaceAll(/[\\*?[]/g, "\\$&")}*`,
       COUNT: 100,

@@ -37,7 +37,7 @@ export class JsonSchemaStorage<
 {
   // Fields
 
-  private readonly _schema: z.ZodSchema<ValueType> | undefined
+  readonly #schema: z.ZodSchema<ValueType> | undefined
 
   // Constructor
 
@@ -47,7 +47,7 @@ export class JsonSchemaStorage<
    */
   constructor({ storage, schema }: Readonly<JsonSchemaStorageOptions<ValueType, SetOptionsType>>) {
     super({ storage })
-    this._schema = schema
+    this.#schema = schema
   }
 
   // Methods
@@ -66,6 +66,6 @@ export class JsonSchemaStorage<
     const raw = await this._storage.get(key)
     if (raw === undefined) return undefined
     // ?? won't work if schema returns null/undefined
-    return this._schema != null ? this._schema.parse(raw) : (raw as ValueType)
+    return this.#schema != null ? this.#schema.parse(raw) : (raw as ValueType)
   }
 }

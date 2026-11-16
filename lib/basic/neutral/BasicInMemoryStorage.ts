@@ -71,8 +71,8 @@ export class BasicInMemoryStorage<
 
   // - Private
 
-  private readonly _values: Map<string, InternalType> = new Map()
-  private readonly _deleters: Map<string, ReturnType<typeof setTimeout>> = new Map()
+  readonly #values: Map<string, InternalType> = new Map()
+  readonly #deleters: Map<string, ReturnType<typeof setTimeout>> = new Map()
 
   // Constructor
 
@@ -94,7 +94,7 @@ export class BasicInMemoryStorage<
 
   /** @inheritdoc */
   async get(key: string): Promise<OutputType | undefined> {
-    const internal = this._values.get(key)
+    const internal = this.#values.get(key)
     return internal !== undefined ? await this._fromInternal(internal) : undefined
   }
 
@@ -102,24 +102,24 @@ export class BasicInMemoryStorage<
   async set(key: string, value: InputType, options?: DeepReadonly<SetOptionsType>): Promise<void> {
     const internal = await this._toInternal(value, options)
 
-    const oldDeleter = this._deleters.get(key)
+    const oldDeleter = this.#deleters.get(key)
     if (oldDeleter != null) clearTimeout(oldDeleter)
 
-    this._values.set(key, internal)
+    this.#values.set(key, internal)
 
     const { ttl } = options ?? {}
     if (isUsableTtl(ttl)) {
       const newDeleter = setTimeout(() => {
-        if (this._deleters.get(key) !== newDeleter) return
+        if (this.#deleters.get(key) !== newDeleter) return
 
-        this._values.delete(key)
-        this._deleters.delete(key)
+        this.#values.delete(key)
+        this.#deleters.delete(key)
       }, ttl)
 
       unrefTimer(newDeleter)
-      this._deleters.set(key, newDeleter)
+      this.#deleters.set(key, newDeleter)
     } else {
-      this._deleters.delete(key)
+      this.#deleters.delete(key)
     }
 
     // Node timers keep the process alive unless unref'd. Browsers return a number.
@@ -130,23 +130,23 @@ export class BasicInMemoryStorage<
 
   /** @inheritdoc */
   async delete(key: string): Promise<void> {
-    const oldDeleter = this._deleters.get(key)
+    const oldDeleter = this.#deleters.get(key)
     if (oldDeleter != null) clearTimeout(oldDeleter)
 
-    this._values.delete(key)
-    this._deleters.delete(key)
+    this.#values.delete(key)
+    this.#deleters.delete(key)
   }
 
   /** @inheritdoc */
   async clear(): Promise<void> {
-    for (const deleter of this._deleters.values()) clearTimeout(deleter)
-    this._values.clear()
-    this._deleters.clear()
+    for (const deleter of this.#deleters.values()) clearTimeout(deleter)
+    this.#values.clear()
+    this.#deleters.clear()
   }
 
   /** @inheritdoc */
   async *keys(): AsyncIterableIterator<string> {
-    yield* [...this._values.keys()]
+    yield* [...this.#values.keys()]
   }
 
   /** @inheritdoc */
@@ -168,6 +168,6 @@ export class BasicInMemoryStorage<
    * @returns Stored form, or `undefined` when the key is missing.
    */
   protected _getInternal(key: string): InternalType | undefined {
-    return this._values.get(key)
+    return this.#values.get(key)
   }
 }

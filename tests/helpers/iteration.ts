@@ -9,7 +9,7 @@ import type { BasicStorage } from "#/basic/BasicStorage.ts"
 export function collectKeys(
   storage: Pick<BasicStorage<unknown, unknown>, "keys">
 ): Promise<string[]> {
-  return collectAsync(storage.keys())
+  return Array.fromAsync(storage.keys())
 }
 
 /**
@@ -21,7 +21,7 @@ export function collectKeys(
 export function collectValues<OutputType>(
   storage: Pick<BasicStorage<unknown, OutputType>, "values">
 ): Promise<OutputType[]> {
-  return collectAsync(storage.values())
+  return Array.fromAsync(storage.values())
 }
 
 /**
@@ -33,17 +33,5 @@ export function collectValues<OutputType>(
 export function collectEntries<OutputType>(
   storage: Pick<BasicStorage<unknown, OutputType>, "entries">
 ): Promise<[string, OutputType][]> {
-  return collectAsync(storage.entries())
-}
-
-/**
- * Collects an async iterator into an array.
- *
- * @param items - Iterator to read.
- * @returns Items in iteration order.
- */
-export async function collectAsync<Item>(items: AsyncIterable<Item>): Promise<Item[]> {
-  const collected: Item[] = []
-  for await (const item of items) collected.push(item)
-  return collected
+  return Array.fromAsync(storage.entries())
 }

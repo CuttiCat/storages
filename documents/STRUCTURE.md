@@ -89,7 +89,7 @@ Helpers used by one group sit in that group. SQL column types and statement frag
       - `assertions.ts` — `mustGet`
       - `comparison.ts` — `byText`
       - `docker.ts` — skip when no container runtime is reachable
-      - `iteration.ts` — `collectAsync`, `collectKeys`, `collectValues`, `collectEntries`
+      - `iteration.ts` — `collectKeys`, `collectValues`, `collectEntries`
       - `streams.ts` — `streamOf`
   - `documents/` — Documentation (SCRIPTS.md, STYLE_GUIDE.md, STRUCTURE.md)
   - `dist/` — Build artifacts (generated)
