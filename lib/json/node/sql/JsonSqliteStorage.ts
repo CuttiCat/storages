@@ -1,13 +1,13 @@
 import type { FullyUndefinable, Simplify } from "@cutticat/types"
-import { sqlType } from "@/basic/node/sql/utils/typed.js"
+import { sqlType } from "#/basic/node/sql/utils/typed.ts"
 import {
   BasicSqliteStorage,
   type BasicSqliteStorageOptions,
-} from "@/basic/node/sql/BasicSqliteStorage.js"
+} from "#/basic/node/sql/BasicSqliteStorage.ts"
 import {
   JsonSchemaStorage,
   type JsonSchemaStorageOptions,
-} from "@/json/neutral/JsonSchemaStorage.js"
+} from "#/json/neutral/JsonSchemaStorage.ts"
 
 /**
  * Options of {@link JsonSqliteStorage}.
@@ -45,7 +45,8 @@ export class JsonSqliteStorage<ValueType = unknown> extends JsonSchemaStorage<Va
   // Static
 
   /** Default table name. */
-  static readonly defaultTableName = BasicSqliteStorage.createDefaultTableName("json_sqlite")
+  static readonly defaultTableName: string =
+    BasicSqliteStorage.createDefaultTableName("json_sqlite")
 
   // Constructor
 

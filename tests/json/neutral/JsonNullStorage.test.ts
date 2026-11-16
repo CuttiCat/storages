@@ -1,7 +1,7 @@
 import assert from "node:assert"
 import { test } from "node:test"
-import { JsonNullStorage } from "@/json/neutral/JsonNullStorage.js"
-import { collectEntries, collectKeys, collectValues } from "@tests/helpers/iteration.js"
+import { JsonNullStorage } from "#/json/neutral/JsonNullStorage.ts"
+import { collectEntries, collectKeys, collectValues } from "#tests/helpers/iteration.ts"
 
 test("JsonNullStorage keeps nothing", async () => {
   const storage = new JsonNullStorage<string>()

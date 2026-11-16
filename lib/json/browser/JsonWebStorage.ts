@@ -1,7 +1,7 @@
 import type { DeepReadonly, FullyUndefinable, Simplify } from "@cutticat/types"
-import { BasicWebStorage, type BasicWebStorageOptions } from "@/basic/browser/BasicWebStorage.js"
-import { BasicStorageEntrySchema, type BasicStorageEntry } from "@/basic/utils/entries.js"
-import { JsonSchemaStorage, type JsonSchemaStorageOptions } from "../neutral/JsonSchemaStorage.js"
+import { BasicWebStorage, type BasicWebStorageOptions } from "#/basic/browser/BasicWebStorage.ts"
+import { BasicStorageEntrySchema, type BasicStorageEntry } from "#/basic/utils/entries.ts"
+import { JsonSchemaStorage, type JsonSchemaStorageOptions } from "../neutral/JsonSchemaStorage.ts"
 
 /**
  * Options of {@link JsonWebStorage}.
@@ -46,7 +46,7 @@ export class JsonWebStorage<ValueType = unknown> extends JsonSchemaStorage<Value
    *
    * An explicit empty prefix makes `clear` wipe the whole storage.
    */
-  static readonly defaultPrefix = BasicWebStorage.createDefaultPrefix("json-web")
+  static readonly defaultPrefix: string = BasicWebStorage.createDefaultPrefix("json-web")
 
   // Constructor
 

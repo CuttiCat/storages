@@ -1,8 +1,8 @@
 import assert from "node:assert"
 import { test } from "node:test"
-import { BlobNullStorage } from "@/blob/neutral/BlobNullStorage.js"
-import { collectEntries, collectKeys, collectValues } from "@tests/helpers/iteration.js"
-import { streamOf } from "@tests/helpers/streams.js"
+import { BlobNullStorage } from "#/blob/neutral/BlobNullStorage.ts"
+import { collectEntries, collectKeys, collectValues } from "#tests/helpers/iteration.ts"
+import { streamOf } from "#tests/helpers/streams.ts"
 
 test("BlobNullStorage keeps nothing", async () => {
   const storage = new BlobNullStorage()

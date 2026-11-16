@@ -1,5 +1,5 @@
-import { BasicNullStorage } from "@/basic/neutral/BasicNullStorage.js"
-import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "../BlobStorage.js"
+import { BasicNullStorage } from "#/basic/neutral/BasicNullStorage.ts"
+import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "../BlobStorage.ts"
 
 /**
  * Blob storage that keeps nothing.

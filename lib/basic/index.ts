@@ -1,4 +1,4 @@
-export * from "./neutral/index.js"
-export * from "./utils/index.js"
+export * from "./neutral/index.ts"
+export * from "./utils/index.ts"
 
-export * from "./BasicStorage.js"
+export * from "./BasicStorage.ts"

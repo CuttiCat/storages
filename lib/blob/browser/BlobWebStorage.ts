@@ -1,14 +1,14 @@
 import { fromCodeUnitsStream, toCodeUnits } from "@cutticat/code-units"
 import type { FullyUndefinable, Simplify } from "@cutticat/types"
-import { BasicWebStorage, type BasicWebStorageOptions } from "@/basic/browser/BasicWebStorage.js"
-import { readStreamBytes } from "@/internal/streams.js"
+import { BasicWebStorage, type BasicWebStorageOptions } from "#/basic/browser/BasicWebStorage.ts"
+import { readStreamBytes } from "#/internal/streams.ts"
 import {
   readBlobRecord,
   recordBodySize,
   writeBlobRecord,
   type BlobRecord,
-} from "../utils/records.js"
-import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "../BlobStorage.js"
+} from "../utils/records.ts"
+import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "../BlobStorage.ts"
 
 type InputBlobWebRecord = Omit<BlobRecord, "expiresAt">
 
@@ -76,7 +76,7 @@ export class BlobWebStorage
    *
    * An explicit empty prefix makes `clear` wipe the whole storage.
    */
-  static readonly defaultPrefix = BasicWebStorage.createDefaultPrefix("blob-web")
+  static readonly defaultPrefix: string = BasicWebStorage.createDefaultPrefix("blob-web")
 
   // Constructor
 

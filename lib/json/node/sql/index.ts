@@ -1,2 +1,2 @@
-export * from "./JsonPgStorage.js"
-export * from "./JsonSqliteStorage.js"
+export * from "./JsonPgStorage.ts"
+export * from "./JsonSqliteStorage.ts"

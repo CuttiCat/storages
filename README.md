@@ -312,8 +312,8 @@ The public types and classes also have JSDoc.
 
 ## Requirements
 
-- Node.js >= 22.18.0
-- pnpm >= 10.17.0
+- Node.js >= 24.14.0
+- pnpm >= 12.21.0
 - TypeScript >= 5.9.0
 - @cutticat/fs-extras >= 3.0.0 (dependency, for the file storages)
 - @cutticat/code-units >= 1.2.0 (dependency, for BlobWebStorage)

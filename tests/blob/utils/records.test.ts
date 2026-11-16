@@ -1,7 +1,7 @@
 import assert from "node:assert"
 import { test } from "node:test"
-import { readBlobRecord, writeBlobRecord } from "@/blob/utils/records.js"
-import { readStreamBytes } from "@/internal/streams.js"
+import { readBlobRecord, writeBlobRecord } from "#/blob/utils/records.ts"
+import { readStreamBytes } from "#/internal/streams.ts"
 
 // Constants
 

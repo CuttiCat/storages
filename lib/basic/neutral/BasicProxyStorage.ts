@@ -1,6 +1,6 @@
 import type { DeepReadonly } from "@cutticat/types"
-import { entriesFromKeys, valuesFromKeys } from "../utils/iteration.js"
-import type { BasicStorage, BasicStorageSetOptions } from "../BasicStorage.js"
+import { entriesFromKeys, valuesFromKeys } from "../utils/iteration.ts"
+import type { BasicStorage, BasicStorageSetOptions } from "../BasicStorage.ts"
 
 /** Options of {@link BasicProxyStorage}. */
 export type BasicProxyStorageOptions<

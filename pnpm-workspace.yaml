@@ -1,2 +1,9 @@
-onlyBuiltDependencies:
-  - esbuild
+permissions:
+  cpu-features:
+    build: false
+  protobufjs:
+    build: false
+  ssh2:
+    build: false
+  tsdown:
+    skills: false

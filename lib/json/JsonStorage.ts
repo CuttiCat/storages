@@ -1,5 +1,5 @@
 import type { DeepReadonly } from "@cutticat/types"
-import type { BasicStorage, BasicStorageSetOptions } from "@/basic/BasicStorage.js"
+import type { BasicStorage, BasicStorageSetOptions } from "#/basic/BasicStorage.ts"
 
 /** Options of {@link JsonStorage.set}. Same fields as {@link BasicStorageSetOptions}. */
 export type JsonStorageSetOptions = BasicStorageSetOptions

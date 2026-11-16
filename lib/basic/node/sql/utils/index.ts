@@ -1,2 +1,2 @@
-export * from "./clause.js"
-export * from "./typed.js"
+export * from "./clause.ts"
+export * from "./typed.ts"

@@ -1,6 +1,6 @@
 import type { DeepReadonly } from "@cutticat/types"
-import type { JsonStorage } from "@/json/JsonStorage.js"
-import { assertBasicStorageContract } from "@tests/basic/storage-contract.js"
+import type { JsonStorage } from "#/json/JsonStorage.ts"
+import { assertBasicStorageContract } from "#tests/basic/storage-contract.ts"
 
 /**
  * Asserts the behavior every storing {@link JsonStorage} must share.

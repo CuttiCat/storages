@@ -1,3 +1,3 @@
-export * from "./entries.js"
-export * from "./iteration.js"
-export * from "./ttl.js"
+export * from "./entries.ts"
+export * from "./iteration.ts"
+export * from "./ttl.ts"

@@ -1,5 +1,5 @@
 import type { DeepReadonly } from "@cutticat/types"
-import type { BasicStorage, BasicStorageSetOptions } from "../BasicStorage.js"
+import type { BasicStorage, BasicStorageSetOptions } from "../BasicStorage.ts"
 
 /** Storage that keeps nothing. Every read is `undefined`. */
 export class BasicNullStorage<

@@ -1,3 +1,3 @@
-export * from "./JsonInMemoryStorage.js"
-export * from "./JsonNullStorage.js"
-export * from "./JsonSchemaStorage.js"
+export * from "./JsonInMemoryStorage.ts"
+export * from "./JsonNullStorage.ts"
+export * from "./JsonSchemaStorage.ts"

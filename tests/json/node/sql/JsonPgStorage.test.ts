@@ -4,9 +4,9 @@ import { after, before, test } from "node:test"
 import type { StartedPostgreSqlContainer } from "@testcontainers/postgresql"
 import { Pool } from "pg"
 import { z } from "zod"
-import { JsonPgStorage } from "@/json/node/sql/JsonPgStorage.js"
-import { dockerAvailable, skipWithoutDocker } from "@tests/helpers/docker.js"
-import { assertJsonStorageContract } from "@tests/json/storage-contract.js"
+import { JsonPgStorage } from "#/json/node/sql/JsonPgStorage.ts"
+import { dockerAvailable, skipWithoutDocker } from "#tests/helpers/docker.ts"
+import { assertJsonStorageContract } from "#tests/json/storage-contract.ts"
 
 // Constants
 

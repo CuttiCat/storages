@@ -1,13 +1,13 @@
 import type { FullyUndefinable, Simplify } from "@cutticat/types"
-import { BasicRedisStorage, type BasicRedisStorageOptions } from "@/basic/node/BasicRedisStorage.js"
-import { bytesToStream, readStreamBytes } from "@/internal/streams.js"
+import { BasicRedisStorage, type BasicRedisStorageOptions } from "#/basic/node/BasicRedisStorage.ts"
+import { bytesToStream, readStreamBytes } from "#/internal/streams.ts"
 import {
   readBlobRecord,
   recordBodySize,
   writeBlobRecord,
   type BlobRecord,
-} from "../utils/records.js"
-import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "../BlobStorage.js"
+} from "../utils/records.ts"
+import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "../BlobStorage.ts"
 
 type InputBlobRedisRecord = Omit<BlobRecord, "expiresAt">
 
@@ -76,7 +76,7 @@ export class BlobRedisStorage
    *
    * An explicit empty prefix makes `clear` match every key.
    */
-  static readonly defaultPrefix = BasicRedisStorage.createDefaultPrefix("blob-redis")
+  static readonly defaultPrefix: string = BasicRedisStorage.createDefaultPrefix("blob-redis")
 
   // Constructor
 

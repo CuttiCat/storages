@@ -1,7 +1,7 @@
 import type { DeepReadonly, MaybePromise } from "@cutticat/types"
-import { entriesFromKeys, valuesFromKeys } from "../utils/iteration.js"
-import { isUsableTtl } from "../utils/ttl.js"
-import type { BasicStorage, BasicStorageSetOptions } from "../BasicStorage.js"
+import { entriesFromKeys, valuesFromKeys } from "../utils/iteration.ts"
+import { isUsableTtl } from "../utils/ttl.ts"
+import type { BasicStorage, BasicStorageSetOptions } from "../BasicStorage.ts"
 
 /** Options of {@link BasicInMemoryStorage}. */
 export type BasicInMemoryStorageOptions<

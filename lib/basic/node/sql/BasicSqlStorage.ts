@@ -1,15 +1,15 @@
 import type { DeepReadonly, FullyUndefinable, MaybePromise } from "@cutticat/types"
-import { entriesFromKeys, valuesFromKeys } from "@/basic/utils/iteration.js"
-import { isUsableTtl } from "@/basic/utils/ttl.js"
-import type { BasicStorage, BasicStorageSetOptions } from "@/basic/BasicStorage.js"
-import type { SqlClause } from "./utils/clause.js"
+import { entriesFromKeys, valuesFromKeys } from "#/basic/utils/iteration.ts"
+import { isUsableTtl } from "#/basic/utils/ttl.ts"
+import type { BasicStorage, BasicStorageSetOptions } from "#/basic/BasicStorage.ts"
+import type { SqlClause } from "./utils/clause.ts"
 import type {
   ColumnBinds,
   ColumnDefinitions,
   ColumnResults,
   NoColumns,
   SqlFragment,
-} from "./utils/typed.js"
+} from "./utils/typed.ts"
 
 /** Options of {@link BasicSqlStorage}. */
 export type BasicSqlStorageOptions<

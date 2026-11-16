@@ -1,3 +1,3 @@
-export * from "./index.js"
+export * from "./index.ts"
 
-export * from "./node/index.js"
+export * from "./node/index.ts"

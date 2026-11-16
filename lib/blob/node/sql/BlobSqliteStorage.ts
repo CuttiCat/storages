@@ -1,13 +1,19 @@
 import type { FullyUndefinable, Simplify } from "@cutticat/types"
-import { sqlType } from "@/basic/node/sql/utils/typed.js"
+import { type SqlFragment, sqlType } from "#/basic/node/sql/utils/typed.ts"
 import {
   BasicSqliteStorage,
   type BasicSqliteStorageOptions,
-} from "@/basic/node/sql/BasicSqliteStorage.js"
-import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "@/blob/BlobStorage.js"
-import { bytesToStream, readStreamBytes } from "@/internal/streams.js"
+} from "#/basic/node/sql/BasicSqliteStorage.ts"
+import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "#/blob/BlobStorage.ts"
+import { bytesToStream, readStreamBytes } from "#/internal/streams.ts"
 
-const blobSqliteColumns = {
+const blobSqliteColumns: {
+  body: SqlFragment<Uint8Array>
+  content_type: SqlFragment<string | null>
+  created_at: SqlFragment<number>
+  modified_at: SqlFragment<number>
+  size: SqlFragment<number>
+} = {
   body: sqlType<Uint8Array>("BLOB NOT NULL"),
   content_type: sqlType<string | null>("TEXT"),
   created_at: sqlType<number>("INTEGER NOT NULL"),
@@ -63,7 +69,8 @@ export class BlobSqliteStorage
   // Static
 
   /** Default table name. */
-  static readonly defaultTableName = BasicSqliteStorage.createDefaultTableName("blob_sqlite")
+  static readonly defaultTableName: string =
+    BasicSqliteStorage.createDefaultTableName("blob_sqlite")
 
   // Constructor
 

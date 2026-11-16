@@ -1,3 +1,3 @@
-export * from "./neutral/index.js"
+export * from "./neutral/index.ts"
 
-export * from "./BlobStorage.js"
+export * from "./BlobStorage.ts"

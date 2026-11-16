@@ -1,10 +1,10 @@
 import assert from "node:assert"
 import { test } from "node:test"
-import { BlobInMemoryStorage } from "@/blob/neutral/BlobInMemoryStorage.js"
-import { readStreamBytes } from "@/internal/streams.js"
-import { assertBlobStorageContract } from "@tests/blob/storage-contract.js"
-import { mustGet } from "@tests/helpers/assertions.js"
-import { streamOf } from "@tests/helpers/streams.js"
+import { BlobInMemoryStorage } from "#/blob/neutral/BlobInMemoryStorage.ts"
+import { readStreamBytes } from "#/internal/streams.ts"
+import { assertBlobStorageContract } from "#tests/blob/storage-contract.ts"
+import { mustGet } from "#tests/helpers/assertions.ts"
+import { streamOf } from "#tests/helpers/streams.ts"
 
 test("BlobInMemoryStorage satisfies the blob contract", async () => {
   await assertBlobStorageContract(new BlobInMemoryStorage(), "BlobInMemoryStorage")

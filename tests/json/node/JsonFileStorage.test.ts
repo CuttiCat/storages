@@ -4,9 +4,9 @@ import { join } from "node:path"
 import { test } from "node:test"
 import { z } from "zod"
 import { withTempDir, writeJsonFile } from "@cutticat/fs-extras"
-import { JsonFileStorage } from "@/json/node/JsonFileStorage.js"
-import { collectEntries, collectKeys, collectValues } from "@tests/helpers/iteration.js"
-import { assertJsonStorageContract } from "@tests/json/storage-contract.js"
+import { JsonFileStorage } from "#/json/node/JsonFileStorage.ts"
+import { collectEntries, collectKeys, collectValues } from "#tests/helpers/iteration.ts"
+import { assertJsonStorageContract } from "#tests/json/storage-contract.ts"
 
 // Tests
 

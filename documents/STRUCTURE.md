@@ -77,7 +77,7 @@ Helpers used by one group sit in that group. SQL column types and statement frag
       - `browser/` — `JsonWebStorage`
       - `node/` — `JsonFileStorage`, `JsonRedisStorage`, and `sql/`
         - `sql/` — `JsonPgStorage`, `JsonSqliteStorage`
-  - `tests/` — tests, mirroring `lib/`. `@tests/*` maps to this folder
+  - `tests/` — tests, mirroring `lib/`. `#tests/*` maps to this folder
     - `basic/` — `storage-contract.ts` for every key-value storage, then `neutral/`, `browser/`,
       and `node/`
     - `blob/` — `storage-contract.ts` for blobs, then the same split, plus `utils/` for the
@@ -103,23 +103,27 @@ Helpers used by one group sit in that group. SQL column types and statement frag
   - `.editorconfig`
   - `.vscode/`
     - `settings.json` — shared editor settings
-    - `extensions.json` — recommended VS Code / Cursor extensions
+    - `extensions.json` — recommended VS Code extensions
   - `.gitignore`
-  - `.cursorignore`
   - `.gitattributes`
   - `LICENSE.txt`
   - `README.md`
 
 ## Configuration
 
-- **tsconfig.json** — TypeScript configuration (includes `lib/` and `tests/`). `@/*` is `lib/`.
-  `@tests/*` is `tests/`
-- **tsconfig.build.json** — extends tsconfig, `lib/` only for builds
+- **package.json** `imports` — subpath imports `#/*` → `./lib/*` and `#tests/*` → `./tests/*`;
+  tests import the code under test and shared test code through them
+- **tsconfig.json** — TypeScript 7 for `lib/` and `tests/`; `.ts` import extensions and erasable
+  syntax only, so Node.js runs the sources as is; `lib` matches the `engines.node` floor, plus
+  `dom` for the browser `Storage` type
+- **tsconfig.build.json** — extends tsconfig, `lib/` only for builds, with `isolatedDeclarations`
 - **tsdown.config.ts** — three ESM targets: `lib/index.ts` → `dist/neutral/`
   (`platform: "neutral"`), `lib/index.node.ts` → `dist/node/` (`platform: "node"`),
   `lib/index.browser.ts` → `dist/browser/` (`platform: "neutral"`)
-- **biome.json** — formatting and linting
+- **biome.json** — formatting and linting (Markdown formatter off)
+- **pnpm-workspace.yaml** — pnpm dependency permissions: tsdown agent skills and the
+  Testcontainers native build scripts are denied
 - **.markdownlint.json** — Markdown line length **100** (MD013); see
   [STYLE_GUIDE.md](STYLE_GUIDE.md#markdown)
-- **.vscode/settings.json** — shared VS Code / Cursor settings
-- **.vscode/extensions.json** — Biome + markdownlint recommendations
+- **.vscode/settings.json** — shared VS Code settings
+- **.vscode/extensions.json** — Biome, markdownlint and TypeScript 7 recommendations

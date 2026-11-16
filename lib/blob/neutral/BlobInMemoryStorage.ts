@@ -2,9 +2,9 @@ import type { FullyUndefinable, Simplify } from "@cutticat/types"
 import {
   BasicInMemoryStorage,
   type BasicInMemoryStorageOptions,
-} from "@/basic/neutral/BasicInMemoryStorage.js"
-import { bytesToStream, readStreamBytes } from "@/internal/streams.js"
-import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "../BlobStorage.js"
+} from "#/basic/neutral/BasicInMemoryStorage.ts"
+import { bytesToStream, readStreamBytes } from "#/internal/streams.ts"
+import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "../BlobStorage.ts"
 
 /** Bytes and metadata kept for one key. */
 type BlobInMemoryRecord = {

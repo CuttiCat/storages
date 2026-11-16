@@ -2,8 +2,8 @@ import assert from "node:assert"
 import { DatabaseSync } from "node:sqlite"
 import { test } from "node:test"
 import { z } from "zod"
-import { JsonSqliteStorage } from "@/json/node/sql/JsonSqliteStorage.js"
-import { assertJsonStorageContract } from "@tests/json/storage-contract.js"
+import { JsonSqliteStorage } from "#/json/node/sql/JsonSqliteStorage.ts"
+import { assertJsonStorageContract } from "#tests/json/storage-contract.ts"
 
 test("JsonSqliteStorage satisfies the storage contract", async () => {
   const storage = new JsonSqliteStorage({ database: new DatabaseSync(":memory:") })

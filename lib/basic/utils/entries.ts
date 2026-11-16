@@ -7,7 +7,10 @@ import type { Simplify } from "@cutticat/types"
  * `value` is the payload. `expiresAt` is an expiry instant in milliseconds. Omit `expiresAt` to
  * keep the value. A missing `value`, or an `expiresAt` that is not a number, fails the schema.
  */
-export const BasicStorageEntrySchema = z.object({
+export const BasicStorageEntrySchema: z.ZodObject<
+  { value: z.ZodUnknown; expiresAt: z.ZodOptional<z.ZodNumber> },
+  z.core.$strip
+> = z.object({
   value: z.unknown(),
   expiresAt: z.number().optional(),
 })

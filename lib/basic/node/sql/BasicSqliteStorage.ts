@@ -1,9 +1,9 @@
 import type { DatabaseSync, SQLInputValue } from "node:sqlite"
 import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
-import type { BasicStorageSetOptions } from "@/basic/BasicStorage.js"
-import type { SqlClause } from "./utils/clause.js"
-import type { ColumnDefinitions, NoColumns, SqlFragment } from "./utils/typed.js"
-import { BasicSqlStorage, type BasicSqlStorageOptions } from "./BasicSqlStorage.js"
+import type { BasicStorageSetOptions } from "#/basic/BasicStorage.ts"
+import type { SqlClause } from "./utils/clause.ts"
+import type { ColumnDefinitions, NoColumns, SqlFragment } from "./utils/typed.ts"
+import { BasicSqlStorage, type BasicSqlStorageOptions } from "./BasicSqlStorage.ts"
 
 /** Options of {@link BasicSqliteStorage}. */
 export type BasicSqliteStorageOptions<

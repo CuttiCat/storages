@@ -1,1 +1,1 @@
-export * from "./records.js"
+export * from "./records.ts"

@@ -1,1 +1,1 @@
-export * from "./BlobWebStorage.js"
+export * from "./BlobWebStorage.ts"

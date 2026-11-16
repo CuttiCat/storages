@@ -1,4 +1,4 @@
-export * from "./sql/index.js"
+export * from "./sql/index.ts"
 
-export * from "./BlobFileStorage.js"
-export * from "./BlobRedisStorage.js"
+export * from "./BlobFileStorage.ts"
+export * from "./BlobRedisStorage.ts"

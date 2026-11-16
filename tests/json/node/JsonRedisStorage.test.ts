@@ -4,10 +4,10 @@ import { after, before, describe, test } from "node:test"
 import type { StartedRedisContainer } from "@testcontainers/redis"
 import { createClient, type RedisClientType } from "redis"
 import { z } from "zod"
-import { JsonRedisStorage } from "@/json/node/JsonRedisStorage.js"
-import { dockerAvailable, skipWithoutDocker } from "@tests/helpers/docker.js"
-import { collectKeys } from "@tests/helpers/iteration.js"
-import { assertJsonStorageContract } from "@tests/json/storage-contract.js"
+import { JsonRedisStorage } from "#/json/node/JsonRedisStorage.ts"
+import { dockerAvailable, skipWithoutDocker } from "#tests/helpers/docker.ts"
+import { collectKeys } from "#tests/helpers/iteration.ts"
+import { assertJsonStorageContract } from "#tests/json/storage-contract.ts"
 
 // Constants
 

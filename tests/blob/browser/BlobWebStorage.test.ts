@@ -1,13 +1,13 @@
 import assert from "node:assert"
 import { test } from "node:test"
 import { fromCodeUnits, toCodeUnits } from "@cutticat/code-units"
-import { BlobWebStorage } from "@/blob/browser/BlobWebStorage.js"
-import { readStreamBytes } from "@/internal/streams.js"
-import { assertBlobStorageContract } from "@tests/blob/storage-contract.js"
-import { FakeWebStorage } from "@tests/fakes/FakeWebStorage.js"
-import { mustGet } from "@tests/helpers/assertions.js"
-import { collectKeys } from "@tests/helpers/iteration.js"
-import { streamOf } from "@tests/helpers/streams.js"
+import { BlobWebStorage } from "#/blob/browser/BlobWebStorage.ts"
+import { readStreamBytes } from "#/internal/streams.ts"
+import { assertBlobStorageContract } from "#tests/blob/storage-contract.ts"
+import { FakeWebStorage } from "#tests/fakes/FakeWebStorage.ts"
+import { mustGet } from "#tests/helpers/assertions.ts"
+import { collectKeys } from "#tests/helpers/iteration.ts"
+import { streamOf } from "#tests/helpers/streams.ts"
 
 // Tests
 

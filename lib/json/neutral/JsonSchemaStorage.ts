@@ -3,8 +3,8 @@ import type { DeepReadonly, FullyUndefinable, Simplify } from "@cutticat/types"
 import {
   BasicProxyStorage,
   type BasicProxyStorageOptions,
-} from "@/basic/neutral/BasicProxyStorage.js"
-import type { JsonStorage, JsonStorageSetOptions } from "../JsonStorage.js"
+} from "#/basic/neutral/BasicProxyStorage.ts"
+import type { JsonStorage, JsonStorageSetOptions } from "../JsonStorage.ts"
 
 /**
  * Options of {@link JsonSchemaStorage}.

@@ -1,9 +1,9 @@
 import assert from "node:assert"
-import type { BlobStorage } from "@/blob/BlobStorage.js"
-import { readStreamBytes } from "@/internal/streams.js"
-import { assertBasicStorageContract } from "@tests/basic/storage-contract.js"
-import { mustGet } from "@tests/helpers/assertions.js"
-import { streamOf } from "@tests/helpers/streams.js"
+import type { BlobStorage } from "#/blob/BlobStorage.ts"
+import { readStreamBytes } from "#/internal/streams.ts"
+import { assertBasicStorageContract } from "#tests/basic/storage-contract.ts"
+import { mustGet } from "#tests/helpers/assertions.ts"
+import { streamOf } from "#tests/helpers/streams.ts"
 
 /**
  * Asserts the behavior every storing {@link BlobStorage} must share.

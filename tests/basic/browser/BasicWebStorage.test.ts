@@ -1,10 +1,10 @@
 import assert from "node:assert"
 import { test } from "node:test"
-import { BasicWebStorage } from "@/basic/browser/BasicWebStorage.js"
-import type { BasicStorageEntry } from "@/basic/utils/entries.js"
-import { assertBasicStorageContract, stringSamples } from "@tests/basic/storage-contract.js"
-import { FakeWebStorage } from "@tests/fakes/FakeWebStorage.js"
-import { collectKeys } from "@tests/helpers/iteration.js"
+import { BasicWebStorage } from "#/basic/browser/BasicWebStorage.ts"
+import type { BasicStorageEntry } from "#/basic/utils/entries.ts"
+import { assertBasicStorageContract, stringSamples } from "#tests/basic/storage-contract.ts"
+import { FakeWebStorage } from "#tests/fakes/FakeWebStorage.ts"
+import { collectKeys } from "#tests/helpers/iteration.ts"
 
 // Tests
 

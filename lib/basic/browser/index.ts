@@ -1,1 +1,1 @@
-export * from "./BasicWebStorage.js"
+export * from "./BasicWebStorage.ts"

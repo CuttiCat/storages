@@ -1,9 +1,7 @@
 import { defineConfig } from "tsdown"
 
 const common = {
-  format: "esm",
   dts: true,
-  clean: true,
   tsconfig: "./tsconfig.build.json",
 } as const
 

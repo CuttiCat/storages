@@ -2,12 +2,12 @@ import assert from "node:assert"
 import { randomUUID } from "node:crypto"
 import { DatabaseSync } from "node:sqlite"
 import { test } from "node:test"
-import { BlobSqliteStorage } from "@/blob/node/sql/BlobSqliteStorage.js"
-import { readStreamBytes } from "@/internal/streams.js"
-import { assertBlobStorageContract } from "@tests/blob/storage-contract.js"
-import { mustGet } from "@tests/helpers/assertions.js"
-import { collectKeys } from "@tests/helpers/iteration.js"
-import { streamOf } from "@tests/helpers/streams.js"
+import { BlobSqliteStorage } from "#/blob/node/sql/BlobSqliteStorage.ts"
+import { readStreamBytes } from "#/internal/streams.ts"
+import { assertBlobStorageContract } from "#tests/blob/storage-contract.ts"
+import { mustGet } from "#tests/helpers/assertions.ts"
+import { collectKeys } from "#tests/helpers/iteration.ts"
+import { streamOf } from "#tests/helpers/streams.ts"
 
 // Tests
 

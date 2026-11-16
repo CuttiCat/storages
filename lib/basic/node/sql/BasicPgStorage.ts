@@ -1,9 +1,9 @@
 import type { Pool } from "pg"
 import type { DeepReadonly } from "@cutticat/types"
-import type { BasicStorageSetOptions } from "@/basic/BasicStorage.js"
-import type { SqlClause } from "./utils/clause.js"
-import type { ColumnDefinitions, NoColumns, SqlFragment } from "./utils/typed.js"
-import { BasicSqlStorage, type BasicSqlStorageOptions } from "./BasicSqlStorage.js"
+import type { BasicStorageSetOptions } from "#/basic/BasicStorage.ts"
+import type { SqlClause } from "./utils/clause.ts"
+import type { ColumnDefinitions, NoColumns, SqlFragment } from "./utils/typed.ts"
+import { BasicSqlStorage, type BasicSqlStorageOptions } from "./BasicSqlStorage.ts"
 
 /** Options of {@link BasicPgStorage}. */
 export type BasicPgStorageOptions<

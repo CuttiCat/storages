@@ -1,5 +1,5 @@
 import assert from "node:assert"
-import type { BasicStorage } from "@/basic/BasicStorage.js"
+import type { BasicStorage } from "#/basic/BasicStorage.ts"
 
 /**
  * Reads `key` and fails when the storage has no value.

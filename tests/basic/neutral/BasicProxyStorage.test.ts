@@ -1,8 +1,8 @@
 import assert from "node:assert"
 import { test } from "node:test"
-import { BasicInMemoryStorage } from "@/basic/neutral/BasicInMemoryStorage.js"
-import { BasicProxyStorage } from "@/basic/neutral/BasicProxyStorage.js"
-import { assertBasicStorageContract, stringSamples } from "@tests/basic/storage-contract.js"
+import { BasicInMemoryStorage } from "#/basic/neutral/BasicInMemoryStorage.ts"
+import { BasicProxyStorage } from "#/basic/neutral/BasicProxyStorage.ts"
+import { assertBasicStorageContract, stringSamples } from "#tests/basic/storage-contract.ts"
 
 test("BasicProxyStorage satisfies the storage contract", async () => {
   const inner = new BasicInMemoryStorage<string>({

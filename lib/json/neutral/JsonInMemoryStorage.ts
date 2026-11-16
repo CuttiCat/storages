@@ -1,6 +1,6 @@
 import type { DeepReadonly, Simplify } from "@cutticat/types"
-import { BasicInMemoryStorage } from "@/basic/neutral/BasicInMemoryStorage.js"
-import { JsonSchemaStorage, type JsonSchemaStorageOptions } from "./JsonSchemaStorage.js"
+import { BasicInMemoryStorage } from "#/basic/neutral/BasicInMemoryStorage.ts"
+import { JsonSchemaStorage, type JsonSchemaStorageOptions } from "./JsonSchemaStorage.ts"
 
 /**
  * Options of {@link JsonInMemoryStorage}.

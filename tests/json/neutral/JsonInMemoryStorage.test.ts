@@ -2,8 +2,8 @@ import assert from "node:assert"
 import { spawnSync } from "node:child_process"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
-import { JsonInMemoryStorage } from "@/json/neutral/JsonInMemoryStorage.js"
-import { assertJsonStorageContract } from "@tests/json/storage-contract.js"
+import { JsonInMemoryStorage } from "#/json/neutral/JsonInMemoryStorage.ts"
+import { assertJsonStorageContract } from "#tests/json/storage-contract.ts"
 
 test("JsonInMemoryStorage satisfies the storage contract", async () => {
   await assertJsonStorageContract(new JsonInMemoryStorage(), "JsonInMemoryStorage")
@@ -14,8 +14,6 @@ test("JsonInMemoryStorage TTL does not keep the process alive", () => {
   const result = spawnSync(
     process.execPath,
     [
-      "--import",
-      "tsx",
       "--input-type=module",
       "-e",
       [

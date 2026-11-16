@@ -1,3 +1,3 @@
-export * from "./BasicInMemoryStorage.js"
-export * from "./BasicNullStorage.js"
-export * from "./BasicProxyStorage.js"
+export * from "./BasicInMemoryStorage.ts"
+export * from "./BasicNullStorage.ts"
+export * from "./BasicProxyStorage.ts"

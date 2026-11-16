@@ -1,10 +1,10 @@
 import assert from "node:assert"
 import { setTimeout as sleep } from "node:timers/promises"
 import type { DeepReadonly, FullyUndefinable, MaybePromise } from "@cutticat/types"
-import type { BasicStorage } from "@/basic/BasicStorage.js"
-import { mustGet } from "@tests/helpers/assertions.js"
-import { byText } from "@tests/helpers/comparison.js"
-import { collectEntries, collectKeys, collectValues } from "@tests/helpers/iteration.js"
+import type { BasicStorage } from "#/basic/BasicStorage.ts"
+import { mustGet } from "#tests/helpers/assertions.ts"
+import { byText } from "#tests/helpers/comparison.ts"
+import { collectEntries, collectKeys, collectValues } from "#tests/helpers/iteration.ts"
 
 /**
  * Values and conversions for {@link assertBasicStorageContract}.

@@ -1,10 +1,16 @@
 import type { FullyUndefinable, Simplify } from "@cutticat/types"
-import { sqlType } from "@/basic/node/sql/utils/typed.js"
-import { BasicPgStorage, type BasicPgStorageOptions } from "@/basic/node/sql/BasicPgStorage.js"
-import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "@/blob/BlobStorage.js"
-import { bytesToStream, readStreamBytes } from "@/internal/streams.js"
+import { type SqlFragment, sqlType } from "#/basic/node/sql/utils/typed.ts"
+import { BasicPgStorage, type BasicPgStorageOptions } from "#/basic/node/sql/BasicPgStorage.ts"
+import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "#/blob/BlobStorage.ts"
+import { bytesToStream, readStreamBytes } from "#/internal/streams.ts"
 
-const blobPgColumns = {
+const blobPgColumns: {
+  body: SqlFragment<Buffer>
+  content_type: SqlFragment<string | null>
+  created_at: SqlFragment<Date>
+  modified_at: SqlFragment<Date>
+  size: SqlFragment<number>
+} = {
   body: sqlType<Buffer>("BYTEA NOT NULL"),
   content_type: sqlType<string | null>("TEXT"),
   created_at: sqlType<Date>("TIMESTAMPTZ NOT NULL"),
@@ -65,7 +71,7 @@ export class BlobPgStorage
   // Static
 
   /** Default table name. */
-  static readonly defaultTableName = BasicPgStorage.createDefaultTableName("blob_pg")
+  static readonly defaultTableName: string = BasicPgStorage.createDefaultTableName("blob_pg")
 
   // Constructor
 

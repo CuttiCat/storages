@@ -1,1 +1,1 @@
-export * from "./JsonWebStorage.js"
+export * from "./JsonWebStorage.ts"

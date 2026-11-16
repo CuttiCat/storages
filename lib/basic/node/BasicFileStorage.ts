@@ -7,10 +7,10 @@ import { pipeline } from "node:stream/promises"
 import type { ReadableStream as NodeWebStream } from "node:stream/web"
 import { canAccess, ensureDirectoryExists, isPathInside } from "@cutticat/fs-extras"
 import type { DeepReadonly, FullyUndefinable, MaybePromise } from "@cutticat/types"
-import type { BasicStorageEntry } from "../utils/entries.js"
-import { entriesFromKeys, valuesFromKeys } from "../utils/iteration.js"
-import { expiresAtFromTtl } from "../utils/ttl.js"
-import type { BasicStorage, BasicStorageSetOptions } from "../BasicStorage.js"
+import type { BasicStorageEntry } from "../utils/entries.ts"
+import { entriesFromKeys, valuesFromKeys } from "../utils/iteration.ts"
+import { expiresAtFromTtl } from "../utils/ttl.ts"
+import type { BasicStorage, BasicStorageSetOptions } from "../BasicStorage.ts"
 
 /** Options of {@link BasicFileStorage}. */
 export type BasicFileStorageOptions<

@@ -1,4 +1,4 @@
-import type { BasicStorage } from "@/basic/BasicStorage.js"
+import type { BasicStorage } from "#/basic/BasicStorage.ts"
 
 /**
  * Collects `storage.keys()` into an array.

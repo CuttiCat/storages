@@ -1,8 +1,8 @@
 import type { DeepReadonly, FullyUndefinable, Simplify } from "@cutticat/types"
-import { BasicFileStorage, type BasicFileStorageOptions } from "@/basic/node/BasicFileStorage.js"
-import { BasicStorageEntrySchema } from "@/basic/utils/entries.js"
-import { readStreamBytes } from "@/internal/streams.js"
-import { JsonSchemaStorage, type JsonSchemaStorageOptions } from "../neutral/JsonSchemaStorage.js"
+import { BasicFileStorage, type BasicFileStorageOptions } from "#/basic/node/BasicFileStorage.ts"
+import { BasicStorageEntrySchema } from "#/basic/utils/entries.ts"
+import { readStreamBytes } from "#/internal/streams.ts"
+import { JsonSchemaStorage, type JsonSchemaStorageOptions } from "../neutral/JsonSchemaStorage.ts"
 
 /**
  * Options of {@link JsonFileStorage}.

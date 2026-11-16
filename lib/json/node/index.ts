@@ -1,4 +1,4 @@
-export * from "./sql/index.js"
+export * from "./sql/index.ts"
 
-export * from "./JsonFileStorage.js"
-export * from "./JsonRedisStorage.js"
+export * from "./JsonFileStorage.ts"
+export * from "./JsonRedisStorage.ts"

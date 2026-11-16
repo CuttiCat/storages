@@ -1,6 +1,6 @@
 import type { DeepReadonly, FullyUndefinable, Simplify } from "@cutticat/types"
-import { BasicRedisStorage, type BasicRedisStorageOptions } from "@/basic/node/BasicRedisStorage.js"
-import { JsonSchemaStorage, type JsonSchemaStorageOptions } from "../neutral/JsonSchemaStorage.js"
+import { BasicRedisStorage, type BasicRedisStorageOptions } from "#/basic/node/BasicRedisStorage.ts"
+import { JsonSchemaStorage, type JsonSchemaStorageOptions } from "../neutral/JsonSchemaStorage.ts"
 
 /**
  * Options of {@link JsonRedisStorage}.
@@ -41,7 +41,7 @@ export class JsonRedisStorage<ValueType = unknown> extends JsonSchemaStorage<Val
    *
    * An explicit empty prefix makes `clear` match every key.
    */
-  static readonly defaultPrefix = BasicRedisStorage.createDefaultPrefix("json-redis")
+  static readonly defaultPrefix: string = BasicRedisStorage.createDefaultPrefix("json-redis")
 
   // Constructor
 

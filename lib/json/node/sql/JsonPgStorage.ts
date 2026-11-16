@@ -1,10 +1,10 @@
 import type { FullyUndefinable, Simplify } from "@cutticat/types"
-import { sqlType } from "@/basic/node/sql/utils/typed.js"
-import { BasicPgStorage, type BasicPgStorageOptions } from "@/basic/node/sql/BasicPgStorage.js"
+import { sqlType } from "#/basic/node/sql/utils/typed.ts"
+import { BasicPgStorage, type BasicPgStorageOptions } from "#/basic/node/sql/BasicPgStorage.ts"
 import {
   JsonSchemaStorage,
   type JsonSchemaStorageOptions,
-} from "@/json/neutral/JsonSchemaStorage.js"
+} from "#/json/neutral/JsonSchemaStorage.ts"
 
 /**
  * Options of {@link JsonPgStorage}.
@@ -41,7 +41,7 @@ export class JsonPgStorage<ValueType = unknown> extends JsonSchemaStorage<ValueT
   // Static
 
   /** Default table name. */
-  static readonly defaultTableName = BasicPgStorage.createDefaultTableName("json_pg")
+  static readonly defaultTableName: string = BasicPgStorage.createDefaultTableName("json_pg")
 
   // Constructor
 

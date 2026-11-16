@@ -1,10 +1,10 @@
 import assert from "node:assert"
 import { test } from "node:test"
 import { z } from "zod"
-import { JsonWebStorage } from "@/json/browser/JsonWebStorage.js"
-import { FakeWebStorage } from "@tests/fakes/FakeWebStorage.js"
-import { collectKeys } from "@tests/helpers/iteration.js"
-import { assertJsonStorageContract } from "@tests/json/storage-contract.js"
+import { JsonWebStorage } from "#/json/browser/JsonWebStorage.ts"
+import { FakeWebStorage } from "#tests/fakes/FakeWebStorage.ts"
+import { collectKeys } from "#tests/helpers/iteration.ts"
+import { assertJsonStorageContract } from "#tests/json/storage-contract.ts"
 
 test("JsonWebStorage satisfies the storage contract", async () => {
   await assertJsonStorageContract(

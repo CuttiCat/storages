@@ -1,2 +1,2 @@
-export * from "./BlobPgStorage.js"
-export * from "./BlobSqliteStorage.js"
+export * from "./BlobPgStorage.ts"
+export * from "./BlobSqliteStorage.ts"

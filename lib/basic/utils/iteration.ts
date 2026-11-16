@@ -1,4 +1,4 @@
-import type { BasicStorage } from "../BasicStorage.js"
+import type { BasicStorage } from "../BasicStorage.ts"
 
 /**
  * Yields stored values by reading each key.

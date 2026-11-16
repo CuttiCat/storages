@@ -1,2 +1,2 @@
-export * from "./BlobInMemoryStorage.js"
-export * from "./BlobNullStorage.js"
+export * from "./BlobInMemoryStorage.ts"
+export * from "./BlobNullStorage.ts"

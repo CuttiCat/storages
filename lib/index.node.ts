@@ -1,2 +1,2 @@
-export * from "./blob/index.node.js"
-export * from "./json/index.node.js"
+export * from "./blob/index.node.ts"
+export * from "./json/index.node.ts"

@@ -1,5 +1,5 @@
 import type { FullyUndefinable } from "@cutticat/types"
-import type { BasicStorage, BasicStorageSetOptions } from "@/basic/BasicStorage.js"
+import type { BasicStorage, BasicStorageSetOptions } from "#/basic/BasicStorage.ts"
 
 /**
  * Options of {@link BlobStorage.set}.

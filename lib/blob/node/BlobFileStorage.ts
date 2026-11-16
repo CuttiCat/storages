@@ -1,12 +1,12 @@
 import type { FullyUndefinable, Simplify } from "@cutticat/types"
-import { BasicFileStorage, type BasicFileStorageOptions } from "@/basic/node/BasicFileStorage.js"
+import { BasicFileStorage, type BasicFileStorageOptions } from "#/basic/node/BasicFileStorage.ts"
 import {
   readBlobRecord,
   recordBodySize,
   writeBlobRecord,
   type BlobRecord,
-} from "../utils/records.js"
-import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "../BlobStorage.js"
+} from "../utils/records.ts"
+import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "../BlobStorage.ts"
 
 type InputBlobFileRecord = Omit<BlobRecord, "expiresAt">
 

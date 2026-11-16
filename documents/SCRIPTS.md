@@ -17,8 +17,8 @@ Scripts for developing, building, and checking code quality in the storages libr
 
 ## Requirements
 
-- **Node.js**: >= 22.18.0
-- **pnpm**: >= 10.17.0
+- **Node.js**: >= 24.14.0
+- **pnpm**: >= 12.21.0
 
 ## Build
 
@@ -29,23 +29,21 @@ pnpm run build
 ```
 
 **Description**: Type-checks TypeScript and builds the library via tsdown
-**Command**: `tsc --noEmit -p ./tsconfig.build.json && tsdown`
-**Output**: Files in `dist/` (index.js, index.d.ts, source maps)
-
-### `clean`
-
-```bash
-pnpm run clean
-```
-
-**Description**: Removes build artifacts
-**Command**: `rimraf ./dist`
+**Command**: `tsc -p ./tsconfig.build.json && tsdown`
+**Output**: Files in `dist/neutral/`, `dist/node/` and `dist/browser/` (index.js, index.d.ts,
+source maps). tsdown clears the output before each build, so there is no separate `clean` script.
+**Types**: `tsconfig.build.json` enables `isolatedDeclarations`, so every export needs an explicit
+type and tsdown emits `.d.ts` with oxc.
 
 ## Packing
 
 `prepack` / `postpack` run automatically on `pnpm pack` and `pnpm publish`.
 Relative README links (`documents/…`) become GitFlic blob URLs for npm; git
 keeps the relative ones.
+
+Commit README edits before packing: `postpack` restores the file from git and drops uncommitted
+changes. `pnpm pack --dry-run` runs `prepack` but not `postpack` and leaves the rewritten links
+in the working tree.
 
 ### `prepack`
 
@@ -68,6 +66,10 @@ pnpm run postpack
 
 ## Testing
 
+Tests run on Node.js native type stripping, without a loader. They import the code under test
+through the `#/*` subpath import (`#/json/JsonStorage.ts`) and shared test code through
+`#tests/*`; `package.json` maps them to `./lib/*` and `./tests/*`.
+
 ### `test`
 
 ```bash
@@ -77,7 +79,10 @@ pnpm run test
 **Description**: Runs tests. Postgres and Redis tests start containers through
 Testcontainers and need a reachable Docker daemon. Without one, those tests
 are skipped. The other backends do not need Docker.
-**Command**: `tsx --test "./tests/**/*.test.ts"`
+**Command**: `node --test "./tests/**/*.test.ts"`
+**Dependencies**: pnpm denies the install scripts of `ssh2`, `cpu-features` and `protobufjs`,
+which Testcontainers pulls in through `dockerode` (`permissions` in `pnpm-workspace.yaml`). They
+only build optional native add-ons, and the tests do not need them.
 
 ### `test:watch`
 
@@ -86,7 +91,7 @@ pnpm run test:watch
 ```
 
 **Description**: Runs tests in watch mode (re-runs on file changes)
-**Command**: `tsx --test --watch`
+**Command**: `node --test --watch "./tests/**/*.test.ts"`
 
 ### `test:coverage`
 
@@ -95,11 +100,12 @@ pnpm run test:coverage
 ```
 
 **Description**: Runs tests with coverage report
-**Command**: `tsx --test --experimental-test-coverage`
+**Command**: `node --test --experimental-test-coverage "./tests/**/*.test.ts"`
 
 ## Linting and formatting
 
-Uses [Biome](https://biomejs.dev/) for style checks and formatting.
+Uses [Biome](https://biomejs.dev/) for style checks and formatting. Biome's Markdown formatter is
+off: markdownlint (`.markdownlint.json`) owns Markdown.
 
 ### `lint`
 

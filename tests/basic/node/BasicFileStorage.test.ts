@@ -3,11 +3,11 @@ import { readdir, readFile, writeFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
 import { test } from "node:test"
 import { withTempDir } from "@cutticat/fs-extras"
-import { BasicFileStorage } from "@/basic/node/BasicFileStorage.js"
-import type { BasicStorageEntry } from "@/basic/utils/entries.js"
-import { readStreamBytes } from "@/internal/streams.js"
-import { assertBasicStorageContract, stringSamples } from "@tests/basic/storage-contract.js"
-import { collectKeys } from "@tests/helpers/iteration.js"
+import { BasicFileStorage } from "#/basic/node/BasicFileStorage.ts"
+import type { BasicStorageEntry } from "#/basic/utils/entries.ts"
+import { readStreamBytes } from "#/internal/streams.ts"
+import { assertBasicStorageContract, stringSamples } from "#tests/basic/storage-contract.ts"
+import { collectKeys } from "#tests/helpers/iteration.ts"
 
 // Tests
 
