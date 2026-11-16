@@ -122,7 +122,8 @@ Helpers used by one group sit in that group. SQL column types and statement frag
   `lib/index.browser.ts` → `dist/browser/` (`platform: "neutral"`)
 - **biome.json** — formatting and linting (Markdown formatter off)
 - **pnpm-workspace.yaml** — pnpm dependency permissions: tsdown agent skills and the
-  Testcontainers native build scripts are denied
+  Testcontainers native build scripts are denied; `@cutticat/*` skips the one-day
+  `minimumReleaseAge` delay, since our own CI publishes it
 - **.markdownlint.json** — Markdown line length **100** (MD013); see
   [STYLE_GUIDE.md](STYLE_GUIDE.md#markdown)
 - **.vscode/settings.json** — shared VS Code settings
