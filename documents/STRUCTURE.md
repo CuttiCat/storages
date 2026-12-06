@@ -101,6 +101,7 @@ Helpers used by one group sit in that group. SQL column types and statement frag
   - `.markdownlint.json`
   - `gitflic-ci.yaml`
   - `.editorconfig`
+  - `.husky/` — git hooks (`pre-commit`, `pre-push`), installed by `pnpm install`
   - `.vscode/`
     - `settings.json` — shared editor settings
     - `extensions.json` — recommended VS Code extensions

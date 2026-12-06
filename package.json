@@ -41,7 +41,8 @@
     "test:watch": "node --test --watch \"./tests/**/*.test.ts\"",
     "test:coverage": "node --test --experimental-test-coverage \"./tests/**/*.test.ts\"",
     "prepack": "md-url-map pack",
-    "postpack": "md-url-map restore"
+    "postpack": "md-url-map restore",
+    "prepare": "husky"
   },
   "dependencies": {
     "@cutticat/code-units": "^1.2.0",
@@ -56,6 +57,7 @@
     "@testcontainers/redis": "^12.1.0",
     "@types/node": "^24.19.2",
     "@types/pg": "^8.20.0",
+    "husky": "^9.1.7",
     "pg": "^8.21.0",
     "redis": "^6.0.0",
     "tsdown": "0.23.7",
