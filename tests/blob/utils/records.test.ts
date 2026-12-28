@@ -1,4 +1,4 @@
-import assert from "node:assert"
+import assert from "node:assert/strict"
 import { test } from "node:test"
 import { readBlobRecord, writeBlobRecord } from "#/blob/utils/records.ts"
 import { readStreamBytes } from "#/internal/streams.ts"

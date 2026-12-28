@@ -1,4 +1,4 @@
-import assert from "node:assert"
+import assert from "node:assert/strict"
 import type { BlobStorage } from "#/blob/BlobStorage.ts"
 import { readStreamBytes } from "#/internal/streams.ts"
 import { assertBasicStorageContract } from "#tests/basic/storage-contract.ts"

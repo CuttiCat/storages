@@ -1,4 +1,4 @@
-import assert from "node:assert"
+import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
 import { DatabaseSync } from "node:sqlite"
 import { test } from "node:test"

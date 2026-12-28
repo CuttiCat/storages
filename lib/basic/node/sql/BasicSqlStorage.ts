@@ -1,7 +1,7 @@
 import type { DeepReadonly, FullyUndefinable, MaybePromise } from "@cutticat/types"
+import type { BasicStorage, BasicStorageSetOptions } from "#/basic/BasicStorage.ts"
 import { entriesFromKeys, valuesFromKeys } from "#/basic/utils/iteration.ts"
 import { isUsableTtl } from "#/basic/utils/ttl.ts"
-import type { BasicStorage, BasicStorageSetOptions } from "#/basic/BasicStorage.ts"
 import type { SqlClause } from "./utils/clause.ts"
 import type {
   ColumnBinds,

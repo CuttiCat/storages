@@ -1,6 +1,6 @@
 import type { FullyUndefinable, Simplify } from "@cutticat/types"
-import { sqlType } from "#/basic/node/sql/utils/typed.ts"
 import { BasicPgStorage, type BasicPgStorageOptions } from "#/basic/node/sql/BasicPgStorage.ts"
+import { sqlType } from "#/basic/node/sql/utils/typed.ts"
 import {
   JsonSchemaStorage,
   type JsonSchemaStorageOptions,

@@ -1,4 +1,4 @@
-import assert from "node:assert"
+import assert from "node:assert/strict"
 import { test } from "node:test"
 import { BasicInMemoryStorage } from "#/basic/neutral/BasicInMemoryStorage.ts"
 import { BasicProxyStorage } from "#/basic/neutral/BasicProxyStorage.ts"

@@ -1,4 +1,4 @@
-import assert from "node:assert"
+import assert from "node:assert/strict"
 import { test } from "node:test"
 import { BasicWebStorage } from "#/basic/browser/BasicWebStorage.ts"
 import type { BasicStorageEntry } from "#/basic/utils/entries.ts"

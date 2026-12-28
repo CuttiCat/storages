@@ -121,7 +121,8 @@ Helpers used by one group sit in that group. SQL column types and statement frag
 - **tsdown.config.ts** — three ESM targets: `lib/index.ts` → `dist/neutral/`
   (`platform: "neutral"`), `lib/index.node.ts` → `dist/node/` (`platform: "node"`),
   `lib/index.browser.ts` → `dist/browser/` (`platform: "neutral"`)
-- **biome.json** — formatting and linting (Markdown formatter off)
+- **biome.json** — lint, format and import order (Markdown formatter off); the rules it
+  enforces are listed in [STYLE_GUIDE.md](STYLE_GUIDE.md#checked-by-tools)
 - **pnpm-workspace.yaml** — pnpm dependency permissions: tsdown agent skills and the
   Testcontainers native build scripts are denied; `@cutticat/*` skips the one-day
   `minimumReleaseAge` delay, since our own CI publishes it

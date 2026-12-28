@@ -1,9 +1,9 @@
 import type { FullyUndefinable, Simplify } from "@cutticat/types"
-import { sqlType } from "#/basic/node/sql/utils/typed.ts"
 import {
   BasicSqliteStorage,
   type BasicSqliteStorageOptions,
 } from "#/basic/node/sql/BasicSqliteStorage.ts"
+import { sqlType } from "#/basic/node/sql/utils/typed.ts"
 import {
   JsonSchemaStorage,
   type JsonSchemaStorageOptions,

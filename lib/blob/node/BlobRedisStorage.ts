@@ -2,10 +2,10 @@ import type { FullyUndefinable, Simplify } from "@cutticat/types"
 import { BasicRedisStorage, type BasicRedisStorageOptions } from "#/basic/node/BasicRedisStorage.ts"
 import { bytesToStream, readStreamBytes } from "#/internal/streams.ts"
 import {
+  type BlobRecord,
   readBlobRecord,
   recordBodySize,
   writeBlobRecord,
-  type BlobRecord,
 } from "../utils/records.ts"
 import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "../BlobStorage.ts"
 

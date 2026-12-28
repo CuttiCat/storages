@@ -3,10 +3,10 @@ import type { FullyUndefinable, Simplify } from "@cutticat/types"
 import { BasicWebStorage, type BasicWebStorageOptions } from "#/basic/browser/BasicWebStorage.ts"
 import { readStreamBytes } from "#/internal/streams.ts"
 import {
+  type BlobRecord,
   readBlobRecord,
   recordBodySize,
   writeBlobRecord,
-  type BlobRecord,
 } from "../utils/records.ts"
 import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "../BlobStorage.ts"
 

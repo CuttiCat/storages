@@ -1,6 +1,6 @@
 import type { DeepReadonly, FullyUndefinable, Simplify } from "@cutticat/types"
 import { BasicWebStorage, type BasicWebStorageOptions } from "#/basic/browser/BasicWebStorage.ts"
-import { BasicStorageEntrySchema, type BasicStorageEntry } from "#/basic/utils/entries.ts"
+import { type BasicStorageEntry, BasicStorageEntrySchema } from "#/basic/utils/entries.ts"
 import { JsonSchemaStorage, type JsonSchemaStorageOptions } from "../neutral/JsonSchemaStorage.ts"
 
 /**

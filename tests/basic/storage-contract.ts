@@ -1,4 +1,4 @@
-import assert from "node:assert"
+import assert from "node:assert/strict"
 import { setTimeout as sleep } from "node:timers/promises"
 import type { DeepReadonly, FullyUndefinable, MaybePromise } from "@cutticat/types"
 import type { BasicStorage } from "#/basic/BasicStorage.ts"
@@ -92,18 +92,16 @@ export async function assertBasicStorageContract<InputType, OutputType, ValueTyp
   )
 
   const entries = await Promise.all(
-    (await collectEntries(storage)).map(async ([key, value]) => {
-      return [key, await fromOutput(value)] as const
-    })
+    (await collectEntries(storage)).map(
+      async ([key, value]) => [key, await fromOutput(value)] as const
+    )
   )
   entries.sort(([left], [right]) => byText(left, right))
   assert.deepStrictEqual(
     entries,
     samples.entries
       .toSorted((left, right) => byText(left.key, right.key))
-      .map(entry => {
-        return [entry.key, entry.value] as const
-      }),
+      .map(entry => [entry.key, entry.value] as const),
     `${label}: entries lists stored pairs`
   )
 

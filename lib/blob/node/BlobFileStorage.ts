@@ -1,10 +1,10 @@
 import type { FullyUndefinable, Simplify } from "@cutticat/types"
 import { BasicFileStorage, type BasicFileStorageOptions } from "#/basic/node/BasicFileStorage.ts"
 import {
+  type BlobRecord,
   readBlobRecord,
   recordBodySize,
   writeBlobRecord,
-  type BlobRecord,
 } from "../utils/records.ts"
 import type { BlobStorage, BlobStorageMeta, BlobStorageSetOptions } from "../BlobStorage.ts"
 
